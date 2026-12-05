@@ -1,0 +1,109 @@
+{
+  "skills": {
+    "go-code-review": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "6d938b026fe5b8af568923c99d9b9e9fa500b678cfef9bef6ab0219e53dc9b7f",
+      "installMode": "copy",
+      "skillPath": "skills/go-code-review/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-concurrency": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "ac07c7b67a44683b1c7e46616141e46d8c14fa02e14ff3e40634f1b73011b1f1",
+      "installMode": "copy",
+      "skillPath": "skills/go-concurrency/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-context": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "d7f282d409a607606ed1003b19a270a279d81dec699ed070881965eb0f93bc8a",
+      "installMode": "copy",
+      "skillPath": "skills/go-context/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-documentation": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "7314b3d178907d6cec9c77a77754b9b2b88a50e5ef90ff5401fa0d8019f4c19e",
+      "installMode": "copy",
+      "skillPath": "skills/go-documentation/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-error-handling": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "6b3cf62eb6e8f4a396c400751f87b0ae5738d4487ba18460d32821d7852cfdbc",
+      "installMode": "copy",
+      "skillPath": "skills/go-error-handling/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-linting": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "5b89d0d041477973a4a31c916e705459af68d0c55000b47b5709be6fa53b4450",
+      "installMode": "copy",
+      "skillPath": "skills/go-linting/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-naming": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "8d6f4a872e1e6f367072dde31e87abe9e5ef04384bdc6e6e3817402b8d2458fa",
+      "installMode": "copy",
+      "skillPath": "skills/go-naming/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-packages": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "59584392b145337955c2e3d12d8f36d8d454657225d0eddefff212a6d9273f95",
+      "installMode": "copy",
+      "skillPath": "skills/go-packages/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-style-core": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "8941ea48f2abd35087d203afa51763d897a2c686906d84b5c3ce67423e8134c8",
+      "installMode": "copy",
+      "skillPath": "skills/go-style-core/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-testing": {
+      "commit": "91f0c2eef559a3168f9d3c38f5f99936d472b508",
+      "computedHash": "590121554b4338b2721ba095da86de2bd773567bc9761234c1af9f9306a472ce",
+      "installMode": "copy",
+      "skillPath": "skills/go-testing/SKILL.md",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "golang-cli": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "7a706a3cd9dd80261dd5c39119a951b0aaffea4a647788524aa24f822e435cc3",
+      "installMode": "copy",
+      "skillPath": "skills/golang-cli/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-continuous-integration": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "9fbae059833a865d905f6341498fc26b9e50f9b782fffb3bbb68b87ce48ff53c",
+      "installMode": "copy",
+      "skillPath": "skills/golang-continuous-integration/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-spf13-cobra": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "17ca4cc5a4023bf29597c3c7e92e7ecfa15af91f0c19e0010377b74810c8a80c",
+      "installMode": "copy",
+      "skillPath": "skills/golang-spf13-cobra/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

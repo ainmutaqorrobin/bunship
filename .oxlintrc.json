@@ -8,7 +8,7 @@
   "env": {
     "node": true
   },
-  "ignorePatterns": ["**/dist", "**/node_modules", "packages/cli/templates"],
+  "ignorePatterns": ["**/dist", "**/node_modules", "packages/cli/templates", ".claude/skills"],
   "overrides": [
     {
       "files": ["packages/cli/src/**/*.ts"],
