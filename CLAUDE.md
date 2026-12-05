@@ -24,11 +24,12 @@ bun run dev -- --help          # run the CLI from source (bun packages/cli/src/i
 bun run check                  # lint + format:check + typecheck + knip — the gate
 bun run build                  # tsdown bundle + selftest (writes packages/cli/dist/index.mjs)
 bun test                       # unit + e2e
+bun run bench                  # hyperfine: latest npm release vs this checkout (see below)
 ```
 
-`bun test` requires a **prior `bun run build`** — the e2e smoke test spawns `node dist/index.mjs`
-to exercise the real npx consumer path, and silently skips (`describe.skipIf`) when `dist` is
-missing. A green `bun test` with no build means the e2e never ran.
+`bun test` requires a **prior `bun run build`**: the e2e smoke test spawns `node dist/index.mjs`
+to exercise the real npx consumer path. Locally it skips when `dist` is missing (so a green
+`bun test` with no build means the e2e never ran); with `CI` set it fails instead.
 
 Single test file / single test:
 
@@ -44,6 +45,11 @@ node packages/cli/dist/index.mjs /tmp/demo --web next --api nest --docker --cicd
 SCAFFOLDER_CANARY=1 node packages/cli/dist/index.mjs /tmp/demo --web next --api nest --json
 ```
 
+`bun run bench -- --variant name=<command> --variant name=npm:<spec> [--only a,b]` compares
+builds with hyperfine against a warm cache and writes `packages/cli/bench/results/`. Use it
+before claiming a speed change. A full scaffold is dominated by child processes, and the
+noise between runs (±0.3–0.9 s) is bigger than most changes to this process's own code.
+
 Releases are tag-driven and split in two. `bun run release` (also `release:minor`,
 `release:major`, `release:dry`) enforces clean-tree/branch/gate preconditions, then bumps,
 commits, tags and pushes — and stops there. Pushing the `v*` tag triggers
@@ -56,20 +62,41 @@ workflow on a `v*` tag. Never bump the version, tag, or publish by hand.
 
 ### Pipeline of steps over a shared context
 
-`src/steps/pipeline.ts` runs an ordered `Step[]`:
+`src/steps/pipeline.ts` runs ordered **stages**. A stage runs its steps in order, and its
+optional `background` step runs alongside all of them:
 
 ```
-preflight → scaffoldRoot → scaffoldApps → postProcess → tooling → agentHooks → docker → cicd → finalize
+preflight → scaffold-root
+→ [ scaffold-apps → post-process → tooling → agent-hooks → docker → cicd → install ]
+    with agent-skills in the background
+→ configs → finalize
 ```
+
+Almost all of a run's wall-clock is child processes (scaffolder downloads, skills git clones,
+`bun install`), so overlapping independent ones is where the speed is. `agent-skills` (usually
+the longest step) writes only `.agents/`, `.claude/` and `skills-lock.json`, which nothing in
+its stage reads, so its clones overlap the scaffolders and `bun install`. `scaffold-apps` also
+runs the selected scaffolders concurrently (each writes only its own `apps/<dir>`).
+`--verbose` runs everything in order, because it streams child output to the terminal.
 
 Each `Step` has `enabled(cfg)` and `run(rc, task)`. They mutate a single `RunContext`
-(`src/context.ts`) which accumulates `apps`, `rootScripts`, `bunLinker`, `docker`, `cicd`, `git`.
-At the end `buildManifest` turns that context into the JSON manifest. **A step that produces a
-user-visible artifact must record it on `rc`**, or it won't reach the manifest.
+(`src/context.ts`) which accumulates `apps`, `rootScripts`, `bunLinker`, `docker`, `cicd`, `git`
+and per-step/per-app `timings`. At the end `buildManifest` turns that context into the JSON
+manifest. **A step that produces a user-visible artifact must record it on `rc`**, or it won't
+reach the manifest.
 
-Order matters in non-obvious ways: `tooling` runs _after_ `postProcess`, so it can read each app's
-final `package.json` (that's how knip's `ignoreDependencies` get filtered against real deps).
-`finalize` runs `git init` before `bun install` because husky's `prepare` needs `.git` to exist.
+Order matters in non-obvious ways:
+
+- `tooling` runs _after_ `post-process`, and writes only what `bun install` reads (root
+  `package.json`, `bunfig.toml`) plus git hygiene and the README.
+- `configs` writes the oxlint/oxfmt/knip configs and `AGENTS.md`. It reads each app's final
+  `package.json` (that's how knip's `ignoreDependencies` get filtered against real deps), and
+  it describes the skills that actually landed, so it waits for `agent-skills`.
+- `install` runs `git init` before `bun install` because husky's `prepare` needs `.git`.
+  `finalize` formats with the configs and makes the initial commit, so it runs last.
+- A failing step calls `abortRun(rc, err)`: the first error is the one reported, every child
+  is killed, and `agent-skills` starts no further clone (`rc.abort`). A foreground failure
+  waits for the background step to stop before the cleanup removes the target dir.
 
 ### Stack adapters are declarative fragments, not imperative code
 
@@ -122,10 +149,10 @@ everything via `deps.alwaysBundle`), so there's no semver library to lean on.
 
 `src/agents.ts` is a registry of coding agents (`AgentId`) → the hook config file each one
 reads, all pointing at one shared `scripts/agent-format.ts` (templated from
-`templates/agent-hooks/`). The `agent-hooks` step writes them; `tooling` runs first because
-it owns two things the hooks depend on: the oxfmt extension list the script mirrors
-(`rc.formatExtensions`) and the knip `entry` for the script (nothing imports it, so knip
-would otherwise flag it as an unused file and break the generated repo's own gate).
+`templates/agent-hooks/`). The `agent-hooks` step writes them. `tooling` runs first because
+it sets the oxfmt extension list the script mirrors (`rc.formatExtensions`), and `configs`
+writes the knip `entry` for the script (nothing imports it, so knip would otherwise flag it as
+an unused file and break the generated repo's own gate).
 
 The script deliberately does **not** branch per agent. Every agent pipes a JSON description
 of the edit on stdin in its own shape (`tool_input.file_path`, `file_path`,
@@ -148,8 +175,9 @@ The step verifies every expected `<dir>/<name>/SKILL.md` exists afterwards becau
 also drops a renamed skill among valid ones with exit 0. Failures degrade to a warning plus
 `agentSkills.failed` in the manifest, never a failed run.
 
-Ordering: `agent-skills` runs **before** `tooling`, which writes the `AGENTS.md` skills
-table and the oxfmt/oxlint/knip ignores from `rc.agentSkills` (what landed, not the plan).
+Ordering: `agent-skills` runs in the background and finishes **before** `configs`, which
+writes the `AGENTS.md` skills table and the oxfmt/oxlint/knip ignores from `rc.agentSkills`
+(what landed, not the plan).
 The knip `ignore` is only written for skill dirs that actually contain scripts, or knip
 reports the entry as a stale hint in every run. Adapters can also append lines to
 `AGENTS.md` via `tooling.agentsMd` — Next uses it to point at `node_modules/next/dist/docs/`
@@ -167,6 +195,17 @@ In `--json` mode **`outro` is the only thing ever written to stdout** — exactl
 every progress message goes to stderr. Exit codes are part of the API: `0` ok, `1` pipeline
 failure (`ScaffoldError`), `2` usage error (`UsageError`). Failure still emits a full manifest,
 with an `error` block naming the step. Don't add `console.log` to the pipeline.
+
+### Child processes
+
+Everything goes through `exec()` in `src/exec.ts`: no shell, `bunx` rewritten to `bun x`, the
+last 40 output lines kept for the failure manifest. On Unix each child leads its own process
+group (`detached`), and a kill is `SIGKILL` to the whole group. The group kill is needed
+because `bun x` runs the tool under a node grandchild. SIGKILL is needed because the skills
+CLI ignores SIGTERM and SIGINT and finishes its clone. On Windows the kill is
+`taskkill /T /F`. Because the children are detached, a terminal Ctrl+C no longer reaches them
+directly. The SIGINT handler in `run.ts` aborts the run instead, kills every child, removes the
+target dir if this run created it, and exits 130.
 
 ### Templates
 

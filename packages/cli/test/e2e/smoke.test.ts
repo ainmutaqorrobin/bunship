@@ -9,6 +9,12 @@ import { join } from 'node:path';
 const dist = join(import.meta.dir, '..', '..', 'dist', 'index.mjs');
 const hasDist = existsSync(dist);
 
+// Locally a missing build skips (bun test without bun run build); in CI it must fail, or a
+// broken build step would pass as a green run that never exercised the bundle.
+if (!hasDist && process.env['CI']) {
+  throw new Error(`e2e: ${dist} is missing — run \`bun run build\` before \`bun test\`.`);
+}
+
 function runCli(args: string[]): { status: number | null; stdout: string; stderr: string } {
   const result = spawnSync('node', [dist, ...args], { encoding: 'utf8', timeout: 120_000 });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -25,8 +31,11 @@ describe.skipIf(!hasDist)('smoke: express-only scaffold via node dist', () => {
       apps: Array<{ stack: string }>;
       tooling: { bunLinker: string };
       agentSkills: unknown;
+      timings: { totalMs: number; steps: Array<{ id: string }> };
     };
     expect(manifest.ok).toBe(true);
+    // configs and finalize always run, last and in that order (see steps/pipeline.ts).
+    expect(manifest.timings.steps.map((s) => s.id).slice(-2)).toEqual(['configs', 'finalize']);
     // strict json mode ⇒ nothing fetched from skills.sh unless asked for
     expect(manifest.agentSkills).toBeNull();
     expect(existsSync(join(target, 'skills-lock.json'))).toBe(false);

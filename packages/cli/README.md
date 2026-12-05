@@ -127,9 +127,9 @@ on the host instead.
 
 `--json` makes the CLI safe to drive from AI coding agents. All progress goes to stderr,
 stdout carries a single JSON manifest (apps, ports, scripts, required deploy secrets, next
-steps), exit codes are meaningful (0 ok, 1 pipeline, 2 usage), and the generated repo
-contains an `AGENTS.md` so agents don't re-derive conventions. Boilerplate comes from
-official scaffolders, not from model output.
+steps, and wall-clock `timings` per step), exit codes are meaningful (0 ok, 1 pipeline,
+2 usage), and the generated repo contains an `AGENTS.md` so agents don't re-derive
+conventions. Boilerplate comes from official scaffolders, not from model output.
 
 ## Format-on-edit hooks for AI agents
 
