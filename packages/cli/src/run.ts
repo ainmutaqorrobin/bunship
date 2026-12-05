@@ -1,9 +1,8 @@
 import { BIN_NAME } from './branding';
 import { type RawFlags, resolveConfig } from './config/resolve';
 import type { ProjectConfig } from './config/schema';
-import { createRunContext, type RunContext } from './context';
+import { abortRun, createRunContext, type RunContext } from './context';
 import { ScaffoldError, UsageError } from './errors';
-import { killActiveChild } from './exec';
 import { rimraf } from './fsx';
 import { buildManifest, type Manifest, type ManifestParts } from './manifest';
 import { createClackReporter } from './reporter/clack';
@@ -22,6 +21,7 @@ function partsFrom(rc: RunContext): ManifestParts {
     agentHooks: rc.agentHooks,
     agentSkills: rc.agentSkills,
     git: rc.git,
+    timings: rc.timings,
   };
 }
 
@@ -99,7 +99,7 @@ export async function run(
   const rc = createRunContext(cfg, report, version);
 
   process.once('SIGINT', () => {
-    killActiveChild();
+    abortRun(rc, new ScaffoldError('Interrupted.'));
     void (async () => {
       if (!cfg.keepOnError && rc.createdTargetDir)
         await rimraf(cfg.targetDir).catch(() => undefined);
@@ -110,10 +110,16 @@ export async function run(
   // Interactive mode already rendered a clack intro during the prompt flow.
   if (!wasInteractive && cfg.output === 'pretty') report.intro(BIN_NAME);
 
+  const started = performance.now();
+  const stopClock = (): void => {
+    rc.timings.totalMs = Math.round(performance.now() - started);
+  };
   try {
     await runPipeline(rc);
+    stopClock();
     report.outro(buildManifest(cfg, version, partsFrom(rc), true));
   } catch (err) {
+    stopClock();
     await cleanupAfterFailure(rc, report);
     const usage = err instanceof UsageError;
     const scaffoldErr =

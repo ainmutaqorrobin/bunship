@@ -3,9 +3,9 @@
   "workspaces": {
     ".": {},
     "packages/cli": {
-      "entry": ["scripts/release.ts"],
+      "entry": ["scripts/release.ts", "scripts/bench.ts"],
       "ignore": ["templates/**"],
-      "ignoreBinaries": ["taskkill"]
+      "ignoreBinaries": ["taskkill", "hyperfine"]
     }
   }
 }

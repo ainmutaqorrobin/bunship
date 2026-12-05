@@ -2,27 +2,22 @@ import { BIN_NAME } from '../branding';
 import { exec } from '../exec';
 import type { Step } from './types';
 
-const INSTALL_TIMEOUT_MS = 15 * 60 * 1000;
-
 export const finalize: Step = {
   id: 'finalize',
-  title: 'Finalizing (git, install, first commit)',
+  title: 'Finalizing (format, first commit)',
   enabled: () => true,
   async run(rc, task) {
     const { cfg } = rc;
     const cwd = cfg.targetDir;
 
-    // Order matters: husky's `prepare` script (run by bun install) requires .git to exist.
-    if (cfg.git) {
+    // With --no-install the install step (which owns `git init`) did not run.
+    if (cfg.git && !rc.git.initialized) {
       task.update('git init');
       await exec('git', ['init', '-b', 'main'], { cwd });
       rc.git.initialized = true;
     }
 
     if (cfg.install) {
-      task.update('bun install (first install can take a minute)');
-      await exec('bun', ['install'], { cwd, verbose: cfg.verbose, timeoutMs: INSTALL_TIMEOUT_MS });
-
       // Scaffolders ship their own formatting style; normalize once so the repo
       // passes `bun run check` from its very first commit.
       task.update('formatting (oxfmt)');

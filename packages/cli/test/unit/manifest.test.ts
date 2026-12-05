@@ -68,6 +68,29 @@ describe('buildManifest', () => {
     expect(m.error).toBeUndefined();
   });
 
+  test('timings are carried when present and omitted otherwise', () => {
+    const parts = {
+      apps: [],
+      scripts: {},
+      bunLinker: 'isolated' as const,
+      docker: null,
+      cicd: null,
+      agentHooks: null,
+      agentSkills: null,
+      git: { initialized: false, committed: false },
+    };
+    expect(buildManifest(cfg, '0.1.0', parts, true).timings).toBeUndefined();
+    const timings = {
+      totalMs: 1200,
+      steps: [{ id: 'scaffold-apps', ms: 900 }],
+      apps: [{ stack: 'next' as const, ms: 850 }],
+    };
+    const m = buildManifest(cfg, '0.1.0', { ...parts, timings }, true);
+    expect(m.timings).toEqual(timings);
+    // Additive field: it sits after nextSteps so existing consumers see the same shape.
+    expect(Object.keys(m).slice(-2)).toEqual(['nextSteps', 'timings']);
+  });
+
   test('failure manifests carry the error block', () => {
     const m = buildManifest(
       cfg,

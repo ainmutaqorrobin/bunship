@@ -43,7 +43,19 @@ export interface Manifest {
   } | null;
   git: { initialized: boolean; committed: boolean };
   nextSteps: string[];
+  /**
+   * Wall-clock per pipeline step and per scaffolded app, so slowness can be attributed
+   * (upstream scaffolder vs install vs our own work). agent-skills runs alongside other
+   * steps, so the step times can add up to more than totalMs. Absent on --dry-run.
+   */
+  timings?: Timings;
   error?: { step: string; message: string; hint?: string; tail?: string[] };
+}
+
+export interface Timings {
+  totalMs: number;
+  steps: Array<{ id: string; ms: number }>;
+  apps: Array<{ stack: StackId; ms: number }>;
 }
 
 export interface ManifestParts {
@@ -55,6 +67,7 @@ export interface ManifestParts {
   agentHooks: Manifest['agentHooks'];
   agentSkills: Manifest['agentSkills'];
   git: Manifest['git'];
+  timings?: Timings;
 }
 
 export function buildManifest(
@@ -98,6 +111,7 @@ export function buildManifest(
     agentSkills: parts.agentSkills,
     git: parts.git,
     nextSteps,
+    ...(parts.timings ? { timings: parts.timings } : {}),
     ...(error ? { error } : {}),
   };
 }

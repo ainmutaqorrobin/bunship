@@ -52,6 +52,38 @@ With `--docker` you get two stacks: `bun run docker:prod` (the images CI deploys
 `bun run docker:dev`, which runs every app's dev server in a container. Hot reload goes
 through Compose Watch rather than bind mounts, so edits land on Windows and macOS hosts too.
 
+## Performance
+
+A run spends almost all of its time in the tools it drives: the official scaffolders, the skills
+CLI's git clones and `bun install`. The CLI's own work takes a few milliseconds. So the CLI runs
+independent tools at the same time. The selected scaffolders run in parallel, and the skills
+install, usually the longest step, runs alongside the scaffolders and `bun install`.
+
+Measured with `bun run bench` on an Apple M3 with a warm bun/npm cache, median of 10 runs
+([raw results](packages/cli/bench/results/)):
+
+| Scenario                                                          | v1.0.0 |                Now |
+| ----------------------------------------------------------------- | -----: | -----------------: |
+| `--yes` (Next.js + NestJS + Docker + CI/CD + stack skills)        | 5.83 s | **4.72 s** (1.24×) |
+| Next.js + NestJS, 2 agents, 3 skill packs                         | 7.97 s | **6.78 s** (1.18×) |
+| Express + Docker + CI/CD + hooks, no skills (git + `bun install`) | 925 ms | 984 ms (no change) |
+| Start-up (`--version`)                                            |  31 ms |              32 ms |
+
+- The gain comes from overlapping the skills install with the rest. Without skills there is
+  nothing to overlap, and the Express row is within noise (±0.3 s).
+- With a cold cache (a first `npx` run), the scaffolders and `bun install` download for real, so
+  more time overlaps. That case is not measured here.
+- A Go rewrite was measured as well. Start-up fell from 31 ms to 2 ms, but full scaffolds did not
+  change beyond noise, so it was not adopted.
+
+Reproduce (needs [hyperfine](https://github.com/sharkdp/hyperfine)):
+
+```sh
+bun run build
+bun run bench -- --variant v1.0.0=npm:create-bunship@1.0.0 \
+  --variant dev='node packages/cli/dist/index.mjs'
+```
+
 ## Repo layout
 
 | Path           | What                                                                              |
@@ -69,4 +101,5 @@ bun run dev -- --help        # run the CLI from source
 bun run check                # lint + format:check + typecheck + knip
 bun run build                # bundle with tsdown + selftest
 bun test                     # unit tests + smoke e2e (needs a prior build)
+bun run bench                # hyperfine: latest npm release vs this checkout
 ```

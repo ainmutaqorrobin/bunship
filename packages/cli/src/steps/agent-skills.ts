@@ -38,8 +38,9 @@ function failureReason(err: unknown): string {
  * the same "official scaffolder, not vendored boilerplate" rule the apps follow, so a
  * generated repo carries whatever the skill's maintainer ships today.
  *
- * Runs BEFORE `tooling`, which writes the AGENTS.md skills table and the
- * oxfmt/oxlint/knip ignores from `rc.agentSkills` — i.e. from what actually landed.
+ * Runs in the background of the scaffold → install stage (see pipeline.ts) and finishes
+ * before `configs`, which writes the AGENTS.md skills table and the oxfmt/oxlint/knip
+ * ignores from `rc.agentSkills`, i.e. from what actually landed.
  * A third-party repo renaming a directory must not cost the user the whole scaffold,
  * so failures here degrade to a warning plus a `failed` entry in the manifest.
  */
@@ -57,6 +58,8 @@ export const agentSkills: Step = {
 
     const failed: Array<{ name: string; source: string; reason: string }> = [];
     for (const [source, refs] of groupBySource(skills)) {
+      // The run is failing or interrupted (another step's failure, Ctrl+C): start no clone.
+      rc.abort.signal.throwIfAborted();
       task.update(`${source} (${cli})`);
       try {
         // --copy is load-bearing: the default symlink mode needs Developer Mode or admin
@@ -78,6 +81,8 @@ export const agentSkills: Step = {
           { cwd: root, verbose: cfg.verbose, timeoutMs: INSTALL_TIMEOUT_MS },
         );
       } catch (err) {
+        // Killed because the run is aborting: that is not an unreachable source.
+        if (rc.abort.signal.aborted) throw err;
         // Whole source unreachable (repo gone/renamed, offline) or none of the names matched.
         const reason = failureReason(err);
         for (const r of refs) failed.push({ name: r.name, source, reason });

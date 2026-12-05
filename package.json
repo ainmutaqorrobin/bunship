@@ -20,6 +20,7 @@
     "release:minor": "bun packages/cli/scripts/release.ts minor",
     "release:major": "bun packages/cli/scripts/release.ts major",
     "release:dry": "bun packages/cli/scripts/release.ts --dry-run",
+    "bench": "bun packages/cli/scripts/bench.ts",
     "prepare": "husky"
   },
   "devDependencies": {

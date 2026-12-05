@@ -51,18 +51,31 @@ class ExecError extends Error {
   }
 }
 
-let active: ChildProcess | null = null;
+// A Set, not a single slot: scaffolders (and the skills install) run concurrently, and
+// Ctrl+C or a failed sibling must take every one of them down.
+const active = new Set<ChildProcess>();
 
-/** Kill the currently running child (used by the SIGINT handler). */
-export function killActiveChild(): void {
-  const child = active;
-  if (!child || child.killed || child.exitCode !== null) return;
+function killChild(child: ChildProcess): void {
+  if (child.killed || child.exitCode !== null) return;
   if (process.platform === 'win32' && child.pid) {
     // taskkill /T takes the whole process tree down (scaffolders spawn their own children).
     spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { shell: false, stdio: 'ignore' });
-  } else {
-    child.kill('SIGTERM');
+  } else if (child.pid) {
+    // Kill the child's whole process group (it leads one, see `detached` in exec): a
+    // scaffolder or bun install spawns children of its own. SIGKILL, like taskkill /F,
+    // because the skills CLI ignores SIGTERM and SIGINT and finishes its git clone anyway
+    // (measured with skills@1.10), and a killed run's output is discarded regardless.
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {
+      child.kill('SIGKILL');
+    }
   }
+}
+
+/** Kill every running child. Called through `abortRun` when a run fails or is interrupted. */
+export function killActiveChildren(): void {
+  for (const child of active) killChild(child);
 }
 
 /**
@@ -82,9 +95,12 @@ export function exec(cmd: string, args: string[], opts: ExecOptions): Promise<{ 
       env: { ...process.env, ...opts.env },
       shell: false,
       windowsHide: true,
+      // Unix: its own process group, so killChild reaches the whole tree. A terminal Ctrl+C
+      // then no longer hits the children directly; the SIGINT handler kills them instead.
+      detached: process.platform !== 'win32',
       stdio: opts.verbose ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'],
     });
-    active = child;
+    active.add(child);
 
     const tail: string[] = [];
     let stdout = '';
@@ -107,18 +123,18 @@ export function exec(cmd: string, args: string[], opts: ExecOptions): Promise<{ 
           `[timeout] no completion after ${String(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS)}ms`,
         ),
       );
-      killActiveChild();
+      killChild(child);
     }, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
     const commandLine = `${cmd} ${args.join(' ')}`;
     child.once('error', (err) => {
       clearTimeout(timeout);
-      active = null;
+      active.delete(child);
       rejectPromise(new ExecError(`${commandLine} — ${err.message}`, null, tail));
     });
     child.once('close', (code) => {
       clearTimeout(timeout);
-      active = null;
+      active.delete(child);
       if (code === 0) resolvePromise({ stdout });
       else rejectPromise(new ExecError(commandLine, code, tail));
     });
