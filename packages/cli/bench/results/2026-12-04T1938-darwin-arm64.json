@@ -1,0 +1,896 @@
+{
+  "env": {
+    "date": "2026-12-04T19:38:45.985Z",
+    "os": "darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M3",
+    "cores": 8,
+    "node": "24.18.0",
+    "bun": "1.3.14",
+    "hyperfine": "hyperfine 2.0.0",
+    "variants": [
+      {
+        "name": "v1.0.0",
+        "command": "node /var/folders/3v/st7nxyl55lndqqw6srzx3n580000gn/T/bunship-bench-sy8kQY/node_modules/create-bunship/dist/index.mjs"
+      },
+      {
+        "name": "ts-parallel",
+        "command": "node /private/tmp/claude-501/s/183784818401/scratchpad/bench-variants/ts-opt/dist/index.mjs"
+      },
+      {
+        "name": "go",
+        "command": "packages/cli/dist/create-bunship"
+      },
+      {
+        "name": "go-npm",
+        "command": "node packages/cli/bin/create-bunship.mjs"
+      }
+    ]
+  },
+  "results": [
+    {
+      "scenario": {
+        "id": "startup",
+        "about": "`--version`: process start-up only",
+        "args": ["--version"],
+        "runs": 30,
+        "warmup": 3
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 0.03628627633333334,
+          "median": 0.034111958,
+          "stddev": 0.007666168132418216,
+          "min": 0.031316791000000004,
+          "max": 0.07202920800000001,
+          "runs": 30,
+          "peakMemMiB": 52.3359375
+        },
+        "ts-parallel": {
+          "mean": 0.03399812366666667,
+          "median": 0.03327825,
+          "stddev": 0.002255331003894142,
+          "min": 0.031331375,
+          "max": 0.040262583000000005,
+          "runs": 30,
+          "peakMemMiB": 52.3125
+        },
+        "go": {
+          "mean": 0.002318,
+          "median": 0.0023001045,
+          "stddev": 0.00005517092544585172,
+          "min": 0.002242,
+          "max": 0.0024568750000000003,
+          "runs": 30,
+          "peakMemMiB": 6.6171875
+        },
+        "go-npm": {
+          "mean": 0.030407233266666663,
+          "median": 0.029177146,
+          "stddev": 0.0034925836762572716,
+          "min": 0.027736167000000003,
+          "max": 0.044387,
+          "runs": 30,
+          "peakMemMiB": 47.2734375
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": null,
+        "go": null,
+        "go-npm": null
+      }
+    },
+    {
+      "scenario": {
+        "id": "offline-core",
+        "about": "Express, no agents/skills/install/git: the CLI’s own work (templates, configs)",
+        "args": [
+          "{dir}",
+          "--api",
+          "express",
+          "--agents",
+          "none",
+          "--skills",
+          "none",
+          "--no-install",
+          "--no-git",
+          "--json"
+        ],
+        "runs": 20,
+        "warmup": 2
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 0.06404093749999999,
+          "median": 0.06384181250000001,
+          "stddev": 0.0018124053963032413,
+          "min": 0.061954125000000006,
+          "max": 0.06980404200000001,
+          "runs": 20,
+          "peakMemMiB": 56.5625
+        },
+        "ts-parallel": {
+          "mean": 0.0647013208,
+          "median": 0.0642034585,
+          "stddev": 0.002592848233528356,
+          "min": 0.062052500000000003,
+          "max": 0.07282495800000001,
+          "runs": 20,
+          "peakMemMiB": 56.8125
+        },
+        "go": {
+          "mean": 0.023097708400000003,
+          "median": 0.022806374500000004,
+          "stddev": 0.0005859601861139317,
+          "min": 0.022504,
+          "max": 0.024314000000000002,
+          "runs": 20,
+          "peakMemMiB": 22.0625
+        },
+        "go-npm": {
+          "mean": 0.05002593330000001,
+          "median": 0.050005333,
+          "stddev": 0.000865773016418829,
+          "min": 0.048296416,
+          "max": 0.051541292,
+          "runs": 20,
+          "peakMemMiB": 47.2421875
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 29,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 19
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "finalize",
+              "ms": 0
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        },
+        "go": {
+          "totalMs": 20,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 18
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 0
+            },
+            {
+              "id": "post-process",
+              "ms": 0
+            },
+            {
+              "id": "tooling",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 0
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 0
+            }
+          ]
+        },
+        "go-npm": {
+          "totalMs": 19,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 18
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 0
+            },
+            {
+              "id": "post-process",
+              "ms": 0
+            },
+            {
+              "id": "tooling",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 0
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "offline-full",
+        "about": "Express + Docker + CI/CD + Claude hooks, with git and `bun install`",
+        "args": [
+          "{dir}",
+          "--api",
+          "express",
+          "--docker",
+          "--cicd",
+          "--agents",
+          "claude",
+          "--skills",
+          "none",
+          "--json"
+        ],
+        "runs": 10,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 0.9950980333,
+          "median": 0.937151291,
+          "stddev": 0.17523515544318166,
+          "min": 0.8453399170000001,
+          "max": 1.46267625,
+          "runs": 10,
+          "peakMemMiB": 70.7265625
+        },
+        "ts-parallel": {
+          "mean": 0.9023467919,
+          "median": 0.9053134585,
+          "stddev": 0.021154456710509965,
+          "min": 0.853766209,
+          "max": 0.927432125,
+          "runs": 10,
+          "peakMemMiB": 72.125
+        },
+        "go": {
+          "mean": 1.1764718289999998,
+          "median": 1.0849753955,
+          "stddev": 0.3421508955866858,
+          "min": 0.804614625,
+          "max": 1.6949765,
+          "runs": 10,
+          "peakMemMiB": 69.84375
+        },
+        "go-npm": {
+          "mean": 0.9753396916000001,
+          "median": 0.869828979,
+          "stddev": 0.3142950930868748,
+          "min": 0.851609375,
+          "max": 1.867152375,
+          "runs": 10,
+          "peakMemMiB": 69.6015625
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 953,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 30
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 910
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        },
+        "go": {
+          "totalMs": 859,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 28
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 0
+            },
+            {
+              "id": "post-process",
+              "ms": 0
+            },
+            {
+              "id": "tooling",
+              "ms": 0
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 827
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 0
+            }
+          ]
+        },
+        "go-npm": {
+          "totalMs": 922,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 28
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 0
+            },
+            {
+              "id": "post-process",
+              "ms": 0
+            },
+            {
+              "id": "tooling",
+              "ms": 0
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 891
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "default",
+        "about": "`--yes`: Next.js + NestJS + Docker + CI/CD + Claude hooks + stack skills",
+        "args": ["{dir}", "--yes", "--json"],
+        "runs": 5,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 5.5271213082,
+          "median": 5.389934666,
+          "stddev": 0.2969321562494031,
+          "min": 5.330523083,
+          "max": 6.045562583,
+          "runs": 5,
+          "peakMemMiB": 131
+        },
+        "ts-parallel": {
+          "mean": 5.3771946496,
+          "median": 5.293431333,
+          "stddev": 0.4876867871250083,
+          "min": 4.885593166,
+          "max": 6.141368583,
+          "runs": 5,
+          "peakMemMiB": 130.40625
+        },
+        "go": {
+          "mean": 5.0963359002,
+          "median": 5.215830667,
+          "stddev": 0.3765525692809211,
+          "min": 4.454232375,
+          "max": 5.440999958,
+          "runs": 5,
+          "peakMemMiB": 131.078125
+        },
+        "go-npm": {
+          "mean": 5.256499967000001,
+          "median": 5.282627792,
+          "stddev": 0.2171270656207952,
+          "min": 5.041930542,
+          "max": 5.562839917,
+          "runs": 5,
+          "peakMemMiB": 132.078125
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 5355,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 289
+            },
+            {
+              "id": "agent-skills",
+              "ms": 3652
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 1658
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 94
+            },
+            {
+              "stack": "nest",
+              "ms": 289
+            }
+          ]
+        },
+        "go": {
+          "totalMs": 5108,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 290
+            },
+            {
+              "id": "agent-skills",
+              "ms": 3697
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 1
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 1377
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 96
+            },
+            {
+              "stack": "nest",
+              "ms": 290
+            }
+          ]
+        },
+        "go-npm": {
+          "totalMs": 5188,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 28
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 289
+            },
+            {
+              "id": "agent-skills",
+              "ms": 3801
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 1
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 1354
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 94
+            },
+            {
+              "stack": "nest",
+              "ms": 289
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "nightly",
+        "about": "Next.js + NestJS + Docker + CI/CD, 2 agents, 3 skill packs (the nightly CI combo)",
+        "args": [
+          "{dir}",
+          "--web",
+          "next",
+          "--api",
+          "nest",
+          "--docker",
+          "--cicd",
+          "--agents",
+          "claude,cursor",
+          "--skills",
+          "stack,web-design,frontend-design",
+          "--json"
+        ],
+        "runs": 5,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 7.8522996666,
+          "median": 7.625739084,
+          "stddev": 0.4523455558968919,
+          "min": 7.5706697080000005,
+          "max": 8.642643,
+          "runs": 5,
+          "peakMemMiB": 131.859375
+        },
+        "ts-parallel": {
+          "mean": 7.7475213498,
+          "median": 7.611924791,
+          "stddev": 0.5663126601468818,
+          "min": 7.316210292,
+          "max": 8.711401583,
+          "runs": 5,
+          "peakMemMiB": 131
+        },
+        "go": {
+          "mean": 7.232414566599999,
+          "median": 7.145514583,
+          "stddev": 0.25088067328436015,
+          "min": 6.987595375,
+          "max": 7.537078458,
+          "runs": 5,
+          "peakMemMiB": 131.546875
+        },
+        "go-npm": {
+          "mean": 7.717120358,
+          "median": 7.2614215,
+          "stddev": 0.7356155007167852,
+          "min": 7.162522333,
+          "max": 8.860513791,
+          "runs": 5,
+          "peakMemMiB": 131.125
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 7894,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 291
+            },
+            {
+              "id": "agent-skills",
+              "ms": 6485
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 8
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 1
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 1363
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 92
+            },
+            {
+              "stack": "nest",
+              "ms": 290
+            }
+          ]
+        },
+        "go": {
+          "totalMs": 7300,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 283
+            },
+            {
+              "id": "agent-skills",
+              "ms": 5883
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 1
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 1382
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 90
+            },
+            {
+              "stack": "nest",
+              "ms": 283
+            }
+          ]
+        },
+        "go-npm": {
+          "totalMs": 8338,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 28
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 288
+            },
+            {
+              "id": "agent-skills",
+              "ms": 6845
+            },
+            {
+              "id": "post-process",
+              "ms": 3
+            },
+            {
+              "id": "tooling",
+              "ms": 3
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 0
+            },
+            {
+              "id": "cicd",
+              "ms": 0
+            },
+            {
+              "id": "finalize",
+              "ms": 1455
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 92
+            },
+            {
+              "stack": "nest",
+              "ms": 288
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

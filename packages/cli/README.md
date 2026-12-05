@@ -127,7 +127,7 @@ on the host instead.
 
 `--json` makes the CLI safe to drive from AI coding agents. All progress goes to stderr,
 stdout carries a single JSON manifest (apps, ports, scripts, required deploy secrets, next
-steps), exit codes are meaningful (0 ok, 1 pipeline, 2 usage), and the generated repo
+steps), exit codes are meaningful (0 ok, 1 pipeline, 2 usage, 130 interrupted), and the generated repo
 contains an `AGENTS.md` so agents don't re-derive conventions. Boilerplate comes from
 official scaffolders, not from model output.
 
@@ -193,8 +193,10 @@ and `--json` installs none unless asked.
 
 ## Requirements
 
-**Bun ≥ 1.3** on PATH, plus git (unless `--no-git`). The CLI itself needs Node ≥ 22.20,
-so `npx create-bunship` works too. That is the floor of the skills CLI it drives, and
+**Bun ≥ 1.3** on PATH, plus git (unless `--no-git`). The CLI is a native binary (Go), one
+per platform, shipped as an npm package: `bun create bunship` and `npx create-bunship` both
+start it through a small launcher that runs under whichever of the two invoked it. When node
+is on your PATH it must be ≥ 22.20. That is the floor of the skills CLI bunship drives, and
 Node 20 is past end of life.
 
 Some stacks need node itself, because their framework CLIs (`nuxt`, `next`, `vite`,
