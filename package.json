@@ -6,7 +6,7 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "bun packages/cli/src/index.ts",
+    "dev": "go run ./packages/cli/cmd/create-bunship",
     "build": "bun --filter '*' build",
     "test": "bun test",
     "typecheck": "bun --filter '*' typecheck",
@@ -15,7 +15,10 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "knip": "knip",
-    "check": "bun run lint && bun run format:check && bun run typecheck && bun run knip",
+    "go:lint": "bun --filter create-bunship go:lint",
+    "go:test": "bun --filter create-bunship go:test",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run knip && bun run go:lint",
+    "bench": "bun packages/cli/scripts/bench.ts",
     "release": "bun packages/cli/scripts/release.ts",
     "release:minor": "bun packages/cli/scripts/release.ts minor",
     "release:major": "bun packages/cli/scripts/release.ts major",
@@ -37,6 +40,9 @@
     ],
     "**/*.{json,jsonc,md,yml,yaml,css}": [
       "oxfmt"
+    ],
+    "**/*.go": [
+      "gofmt -w"
     ]
   },
   "engines": {

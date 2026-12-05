@@ -32,6 +32,11 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: packages/cli/go.mod
+          cache-dependency-path: packages/cli/go.sum
+
       - name: Ensure npm can do trusted publishing
         run: |
           npm install -g npm@latest
@@ -58,26 +63,45 @@ jobs:
       # A re-pushed tag would otherwise fail deep inside `npm publish`; say so up front.
       - name: Version must not already be on npm
         run: |
-          if npm view "create-bunship@${{ steps.version.outputs.version }}" version >/dev/null 2>&1; then
-            echo "::error::create-bunship@${{ steps.version.outputs.version }} is already published"
-            exit 1
-          fi
+          for pkg in create-bunship create-bunship-{darwin,linux,win32}-{arm64,x64}; do
+            if npm view "$pkg@${{ steps.version.outputs.version }}" version >/dev/null 2>&1; then
+              echo "::error::$pkg@${{ steps.version.outputs.version }} is already published"
+              exit 1
+            fi
+          done
 
       - run: bun install --frozen-lockfile
 
       - run: bun run check
 
-      # Build before test on purpose: the smoke e2e spawns `node dist/index.mjs` to
-      # exercise the real npx path, and silently skips when dist is missing.
+      # Build before test on purpose: the smoke e2e runs the host binary through the npm
+      # launcher (the real npx path).
       - run: bun run build
         working-directory: packages/cli
 
       - run: bun test
 
+      # One package per platform under packages/cli/npm/, versioned from package.json, and
+      # pinned into package.json as exact optionalDependencies for this publish only.
+      - run: bun scripts/build.ts --all --pin
+        working-directory: packages/cli
+
+      # The runner is linux-x64: prove the binary that ships in the package actually runs.
+      - run: packages/cli/npm/create-bunship-linux-x64/bin/create-bunship --selftest
+
       # npm, not bun: OIDC trusted publishing is an npm CLI feature. There is no
       # NPM_TOKEN — npm exchanges this job's OIDC identity for a short-lived token and
       # attaches a provenance attestation naming the workflow that built the tarball.
-      - name: Publish to npm
+      # Platform packages go first: the launcher package pins them exactly, so publishing
+      # it before them would leave a window where installs resolve to nothing.
+      - name: Publish the platform binaries to npm
+        working-directory: packages/cli/npm
+        run: |
+          for dir in */; do
+            npm publish "./$dir" --access public --provenance --tag ${{ steps.version.outputs.dist_tag }}
+          done
+
+      - name: Publish create-bunship to npm
         working-directory: packages/cli
         run: npm publish --access public --provenance --tag ${{ steps.version.outputs.dist_tag }}
 

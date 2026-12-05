@@ -1,0 +1,50 @@
+# golangci-lint v2. Mirrors the Go skills' recommended baseline (.claude/skills/go-linting).
+version: '2'
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - staticcheck
+    - unused
+    - gosec
+  settings:
+    errcheck:
+      # Writes to the terminal: if stdout/stderr is gone there is nobody left to tell.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gosec:
+      excludes:
+        # G204: launching a subprocess with variable arguments is this CLI's whole job
+        # (bunx <scaffolder>, git, bun install). Arguments are built from validated config
+        # and never pass through a shell.
+        - G204
+        # G301/G306: generated repos are ordinary source trees; 0755 dirs and 0644 files
+        # are what git checkouts produce, so tighter modes would only differ from a clone.
+        - G301
+        - G306
+        # G304: reading files under the target directory is the point of every patch step.
+        - G304
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: errorf
+        - name: unused-parameter
+          disabled: true
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ainmutaqorrobin/bunship

@@ -137,10 +137,14 @@ function main(): void {
   const tags = capture('git', ['tag', '--list', tag]);
   if (tags !== '') throw new ReleaseError(`Tag ${tag} already exists.`);
 
-  step('Running the full gate (check + test + build)');
+  step('Running the full gate (check + build + test)');
   run('bun', ['run', 'check']);
-  run('bun', ['test']);
+  // Build before test: the e2e smoke drives the built binary through the npm launcher.
   run('bun', ['run', 'build'], PKG_DIR);
+  run('bun', ['test']);
+  // Cross-compile every release target too: a platform that stops building must fail
+  // here, on a laptop, not halfway through publishing seven packages.
+  run('bun', ['run', 'build:all'], PKG_DIR);
 
   if (dryRun) {
     step('Dry run — packing without publishing');
@@ -150,6 +154,8 @@ function main(): void {
   }
 
   // Targeted replace rather than a JSON round-trip: keeps key order and formatting.
+  // Only this one version moves: the per-platform binary packages take theirs from it at
+  // publish time (scripts/build.ts --all --pin), so they cannot drift.
   step(`Bumping package.json to ${version}`);
   const bumped = manifest.replace(`"version": "${current}"`, `"version": "${version}"`);
   if (bumped === manifest)

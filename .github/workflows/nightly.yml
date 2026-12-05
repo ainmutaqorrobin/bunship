@@ -29,6 +29,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: packages/cli/go.mod
+          cache-dependency-path: packages/cli/go.sum
       - run: bun install --frozen-lockfile
       - run: bun run build
         working-directory: packages/cli
@@ -37,7 +41,7 @@ jobs:
         run: |
           git config --global user.email nightly@example.com
           git config --global user.name nightly
-          node packages/cli/dist/index.mjs "$RUNNER_TEMP/demo" \
+          node packages/cli/bin/create-bunship.mjs "$RUNNER_TEMP/demo" \
             --web ${{ matrix.combo.web }} --api ${{ matrix.combo.api }} --docker --cicd \
             --agents claude,cursor --skills stack,web-design,frontend-design --json
       - name: Generated repo must pass its own gate
@@ -72,6 +76,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: packages/cli/go.mod
+          cache-dependency-path: packages/cli/go.sum
       - run: bun install --frozen-lockfile
       - run: bun run build
         working-directory: packages/cli
@@ -80,7 +88,7 @@ jobs:
         run: |
           git config --global user.email nightly@example.com
           git config --global user.name nightly
-          node packages/cli/dist/index.mjs "$RUNNER_TEMP/demo" \
+          node packages/cli/bin/create-bunship.mjs "$RUNNER_TEMP/demo" \
             --web ${{ matrix.combo.web }} --api ${{ matrix.combo.api }} --docker --cicd \
             --agents claude,cursor --skills stack,web-design,frontend-design --json
       - name: Generated repo must pass its own gate

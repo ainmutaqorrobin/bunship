@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -13,11 +16,24 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.x
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: packages/cli/go.mod
+          cache-dependency-path: packages/cli/go.sum
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run format:check
       - run: bun run typecheck
       - run: bun run knip
+      - name: go.mod and go.sum are tidy
+        working-directory: packages/cli
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: packages/cli
 
   build:
     strategy:
@@ -30,12 +46,28 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.x
-      # Exactly the CLI's floor (CLI_MIN_NODE): proves the bundle builds, and the e2e smoke
-      # passes preflight's node check, on the oldest Node that npx users may run it under.
+      # Exactly the CLI's floor (CLIMinNode): the npm launcher runs under it, and the e2e
+      # smoke must pass preflight's node check on the oldest Node npx users may have.
       - uses: actions/setup-node@v4
         with:
           node-version: 22.20.0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: packages/cli/go.mod
+          cache-dependency-path: packages/cli/go.sum
       - run: bun install --frozen-lockfile
+      # Host binary + --selftest.
       - run: bun run build
-      # After build on purpose: the smoke e2e runs `node dist/index.mjs` — the npx path.
+      # -race needs cgo, which the Windows runner has no C toolchain configured for.
+      - name: Go tests
+        working-directory: packages/cli
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then go test -race ./...; else go test ./...; fi
+      # After build on purpose: the e2e smoke runs the binary through bin/create-bunship.mjs
+      # under node — the npx path — and CI=true makes a missing binary fail, not skip.
       - run: bun test
+      # Every release target must keep cross-compiling, not just the host.
+      - if: runner.os == 'Linux'
+        run: bun run build:all
+        working-directory: packages/cli

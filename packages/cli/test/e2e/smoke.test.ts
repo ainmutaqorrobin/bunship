@@ -4,17 +4,31 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// The smoke test exercises the REAL consumer path: the built bundle under node.
+// The smoke test exercises the REAL consumer path: the npm launcher under node, which
+// resolves and runs the native binary (in a checkout, the one `bun run build` put in dist/).
 // It uses the express adapter (internal template — no network) with --no-install.
-const dist = join(import.meta.dir, '..', '..', 'dist', 'index.mjs');
-const hasDist = existsSync(dist);
+const launcher = join(import.meta.dir, '..', '..', 'bin', 'create-bunship.mjs');
+const binary = join(
+  import.meta.dir,
+  '..',
+  '..',
+  'dist',
+  process.platform === 'win32' ? 'create-bunship.exe' : 'create-bunship',
+);
+const hasBinary = existsSync(binary);
+
+// Locally a missing build skips (bun test without bun run build); in CI it must fail, or a
+// broken build step would pass as a green run that never exercised the binary.
+if (!hasBinary && process.env['CI']) {
+  throw new Error(`e2e: ${binary} is missing — run \`bun run build\` before \`bun test\`.`);
+}
 
 function runCli(args: string[]): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync('node', [dist, ...args], { encoding: 'utf8', timeout: 120_000 });
+  const result = spawnSync('node', [launcher, ...args], { encoding: 'utf8', timeout: 120_000 });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-describe.skipIf(!hasDist)('smoke: express-only scaffold via node dist', () => {
+describe.skipIf(!hasBinary)('smoke: express-only scaffold via the npm launcher', () => {
   test('creates a valid monorepo and stdout is exactly one JSON document', () => {
     const target = join(mkdtempSync(join(tmpdir(), 'sf-smoke-')), 'demo-app');
     const r = runCli([target, '--api', 'express', '--json', '--no-install', '--no-git']);

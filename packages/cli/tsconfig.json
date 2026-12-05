@@ -10,7 +10,9 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["node", "bun"]
+    "types": ["node", "bun"],
+    "allowJs": true,
+    "checkJs": true
   },
-  "include": ["src", "test", "scripts"]
+  "include": ["test", "scripts", "bin"]
 }

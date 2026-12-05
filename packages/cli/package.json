@@ -30,27 +30,26 @@
     "directory": "packages/cli"
   },
   "bin": {
-    "create-bunship": "dist/index.mjs"
+    "create-bunship": "bin/create-bunship.mjs"
   },
   "files": [
-    "dist",
-    "templates"
+    "bin"
   ],
   "type": "module",
   "scripts": {
-    "dev": "bun src/index.ts",
-    "build": "tsdown && node dist/index.mjs --selftest",
+    "dev": "go run ./cmd/create-bunship",
+    "build": "bun scripts/build.ts",
+    "build:all": "bun scripts/build.ts --all",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "go:lint": "golangci-lint run ./...",
+    "go:test": "go test -race ./...",
+    "bench": "bun scripts/bench.ts",
     "prepublishOnly": "bun run build && bun test"
   },
   "devDependencies": {
-    "@clack/prompts": "^1.7.0",
     "@types/bun": "^1.3.14",
-    "@types/node": "^22",
-    "commander": "^14.0.0",
-    "tsdown": "^0.22.9",
-    "unrun": "^0.3.1"
+    "@types/node": "^22"
   },
   "engines": {
     "node": ">=22.20.0"

@@ -11,13 +11,13 @@
   "ignorePatterns": ["**/dist", "**/node_modules", "packages/cli/templates", ".claude/skills"],
   "overrides": [
     {
-      "files": ["packages/cli/src/**/*.ts"],
+      "files": ["packages/cli/bin/**/*.mjs"],
       "rules": {
         "no-restricted-globals": [
           "error",
           {
             "name": "Bun",
-            "message": "The CLI must stay Node-compatible (npx consumers). Spawn bun as a child process instead."
+            "message": "The npm launcher must stay Node-compatible (npx consumers run it under node)."
           }
         ]
       }
