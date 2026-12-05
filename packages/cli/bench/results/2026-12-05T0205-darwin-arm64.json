@@ -1,0 +1,682 @@
+{
+  "env": {
+    "date": "2026-12-05T02:05:28.714Z",
+    "os": "darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M3",
+    "cores": 8,
+    "node": "24.18.0",
+    "bun": "1.3.14",
+    "hyperfine": "hyperfine 2.0.0",
+    "variants": [
+      {
+        "name": "v1.0.0",
+        "command": "node /var/folders/3v/st7nxyl55lndqqw6srzx3n580000gn/T/bunship-bench-QJiHTb/node_modules/create-bunship/dist/index.mjs"
+      },
+      {
+        "name": "ts-parallel",
+        "command": "node /private/tmp/claude-501/s/183784818401/scratchpad/bench-variants/ts-opt/dist/index.mjs"
+      },
+      {
+        "name": "dev",
+        "command": "node packages/cli/dist/index.mjs"
+      }
+    ]
+  },
+  "results": [
+    {
+      "scenario": {
+        "id": "startup",
+        "about": "`--version`: process start-up only",
+        "args": ["--version"],
+        "runs": 30,
+        "warmup": 3
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 0.03130500293333333,
+          "median": 0.0312237505,
+          "stddev": 0.0010898831270359452,
+          "min": 0.029360708000000003,
+          "max": 0.033269292,
+          "runs": 30,
+          "peakMemMiB": 52.34375
+        },
+        "ts-parallel": {
+          "mean": 0.031236045866666663,
+          "median": 0.0312075,
+          "stddev": 0.0006302916513504836,
+          "min": 0.030256958,
+          "max": 0.032568292,
+          "runs": 30,
+          "peakMemMiB": 52.34375
+        },
+        "dev": {
+          "mean": 0.0319720722,
+          "median": 0.031880500000000006,
+          "stddev": 0.0008733719321432785,
+          "min": 0.030205041000000002,
+          "max": 0.034224000000000004,
+          "runs": 30,
+          "peakMemMiB": 52.296875
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": null,
+        "dev": null
+      }
+    },
+    {
+      "scenario": {
+        "id": "offline-core",
+        "about": "Express, no agents/skills/install/git: the CLI’s own work (templates, configs)",
+        "args": [
+          "{dir}",
+          "--api",
+          "express",
+          "--agents",
+          "none",
+          "--skills",
+          "none",
+          "--no-install",
+          "--no-git",
+          "--json"
+        ],
+        "runs": 20,
+        "warmup": 2
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 0.06419388345000002,
+          "median": 0.06348020800000001,
+          "stddev": 0.004199847200241901,
+          "min": 0.061383958,
+          "max": 0.081499792,
+          "runs": 20,
+          "peakMemMiB": 56.609375
+        },
+        "ts-parallel": {
+          "mean": 0.06389046055,
+          "median": 0.063451604,
+          "stddev": 0.00242360814417327,
+          "min": 0.061403667,
+          "max": 0.07285741700000001,
+          "runs": 20,
+          "peakMemMiB": 56.828125
+        },
+        "dev": {
+          "mean": 0.0633735125,
+          "median": 0.063280979,
+          "stddev": 0.000897324395107478,
+          "min": 0.061610125,
+          "max": 0.065383333,
+          "runs": 20,
+          "peakMemMiB": 56.7890625
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 30,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 20
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "finalize",
+              "ms": 0
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        },
+        "dev": {
+          "totalMs": 29,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 19
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 6
+            },
+            {
+              "id": "configs",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 0
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "offline-full",
+        "about": "Express + Docker + CI/CD + Claude hooks, with git and `bun install`",
+        "args": [
+          "{dir}",
+          "--api",
+          "express",
+          "--docker",
+          "--cicd",
+          "--agents",
+          "claude",
+          "--skills",
+          "none",
+          "--json"
+        ],
+        "runs": 10,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 1.0638833208,
+          "median": 0.9248912915,
+          "stddev": 0.30827862699777164,
+          "min": 0.8353172080000001,
+          "max": 1.807165625,
+          "runs": 10,
+          "peakMemMiB": 71.96875
+        },
+        "ts-parallel": {
+          "mean": 1.1706947834,
+          "median": 1.0029421665,
+          "stddev": 0.31359164968660214,
+          "min": 0.9285060420000001,
+          "max": 1.827814,
+          "runs": 10,
+          "peakMemMiB": 69.3984375
+        },
+        "dev": {
+          "mean": 0.9699139917000001,
+          "median": 0.983684271,
+          "stddev": 0.06171535799395242,
+          "min": 0.853997875,
+          "max": 1.067674375,
+          "runs": 10,
+          "peakMemMiB": 72.296875
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 940,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 31
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 897
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        },
+        "dev": {
+          "totalMs": 1255,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 33
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 2
+            },
+            {
+              "id": "post-process",
+              "ms": 1
+            },
+            {
+              "id": "tooling",
+              "ms": 6
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 1
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "install",
+              "ms": 250
+            },
+            {
+              "id": "configs",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 959
+            }
+          ],
+          "apps": [
+            {
+              "stack": "express",
+              "ms": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "default",
+        "about": "`--yes`: Next.js + NestJS + Docker + CI/CD + Claude hooks + stack skills",
+        "args": ["{dir}", "--yes", "--json"],
+        "runs": 10,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 5.8443779751,
+          "median": 5.830048979000001,
+          "stddev": 0.43213868501333985,
+          "min": 5.387213084,
+          "max": 6.919012958,
+          "runs": 10,
+          "peakMemMiB": 131.53125
+        },
+        "ts-parallel": {
+          "mean": 5.701321066499999,
+          "median": 5.669306354,
+          "stddev": 0.5389284172384557,
+          "min": 4.818488875,
+          "max": 6.7250777500000005,
+          "runs": 10,
+          "peakMemMiB": 131.2734375
+        },
+        "dev": {
+          "mean": 4.843909137500001,
+          "median": 4.7163170835,
+          "stddev": 0.398061374092053,
+          "min": 4.477832833,
+          "max": 5.757479334,
+          "runs": 10,
+          "peakMemMiB": 128.65625
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 6123,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 30
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 294
+            },
+            {
+              "id": "agent-skills",
+              "ms": 4745
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 7
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 0
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 1332
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 94
+            },
+            {
+              "stack": "nest",
+              "ms": 293
+            }
+          ]
+        },
+        "dev": {
+          "totalMs": 4198,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 289
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 6
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 1
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "install",
+              "ms": 632
+            },
+            {
+              "id": "agent-skills",
+              "ms": 3425
+            },
+            {
+              "id": "configs",
+              "ms": 2
+            },
+            {
+              "id": "finalize",
+              "ms": 740
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 92
+            },
+            {
+              "stack": "nest",
+              "ms": 289
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "nightly",
+        "about": "Next.js + NestJS + Docker + CI/CD, 2 agents, 3 skill packs (the nightly CI combo)",
+        "args": [
+          "{dir}",
+          "--web",
+          "next",
+          "--api",
+          "nest",
+          "--docker",
+          "--cicd",
+          "--agents",
+          "claude,cursor",
+          "--skills",
+          "stack,web-design,frontend-design",
+          "--json"
+        ],
+        "runs": 10,
+        "warmup": 1
+      },
+      "stats": {
+        "v1.0.0": {
+          "mean": 8.3505133625,
+          "median": 7.974463791,
+          "stddev": 1.0244129465764804,
+          "min": 7.328853458,
+          "max": 10.688267042,
+          "runs": 10,
+          "peakMemMiB": 131.2734375
+        },
+        "ts-parallel": {
+          "mean": 8.233526324999998,
+          "median": 7.9983410625,
+          "stddev": 1.2557630130779223,
+          "min": 7.013898792,
+          "max": 10.928793625,
+          "runs": 10,
+          "peakMemMiB": 131.6328125
+        },
+        "dev": {
+          "mean": 7.082835933299999,
+          "median": 6.782615604,
+          "stddev": 0.809211307737262,
+          "min": 6.257683333,
+          "max": 8.975360667,
+          "runs": 10,
+          "peakMemMiB": 132.078125
+        }
+      },
+      "timings": {
+        "v1.0.0": null,
+        "ts-parallel": {
+          "totalMs": 7249,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 288
+            },
+            {
+              "id": "agent-skills",
+              "ms": 5757
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 8
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 1
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "finalize",
+              "ms": 1446
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 93
+            },
+            {
+              "stack": "nest",
+              "ms": 288
+            }
+          ]
+        },
+        "dev": {
+          "totalMs": 7510,
+          "steps": [
+            {
+              "id": "preflight",
+              "ms": 29
+            },
+            {
+              "id": "scaffold-root",
+              "ms": 0
+            },
+            {
+              "id": "scaffold-apps",
+              "ms": 290
+            },
+            {
+              "id": "post-process",
+              "ms": 5
+            },
+            {
+              "id": "tooling",
+              "ms": 6
+            },
+            {
+              "id": "agent-hooks",
+              "ms": 1
+            },
+            {
+              "id": "docker",
+              "ms": 1
+            },
+            {
+              "id": "cicd",
+              "ms": 1
+            },
+            {
+              "id": "install",
+              "ms": 714
+            },
+            {
+              "id": "agent-skills",
+              "ms": 6683
+            },
+            {
+              "id": "configs",
+              "ms": 6
+            },
+            {
+              "id": "finalize",
+              "ms": 791
+            }
+          ],
+          "apps": [
+            {
+              "stack": "next",
+              "ms": 91
+            },
+            {
+              "stack": "nest",
+              "ms": 289
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
