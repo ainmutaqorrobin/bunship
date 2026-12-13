@@ -32,6 +32,16 @@ export const hono: StackAdapter = {
     const tsconfig = await readJson<{ compilerOptions?: Record<string, unknown> }>(tsconfigPath);
     tsconfig.compilerOptions = { ...tsconfig.compilerOptions, skipLibCheck: true };
     await writeJson(tsconfigPath, tsconfig);
+
+    // create-hono >=0.19.3 ships @hono/cli ("made for AI coding agents": ad-hoc route/
+    // codegen scaffolding, run by hand as `bunx hono ...`), but no generated script
+    // invokes it. Same shape as Nest's `@nestjs/mau`: a dev-time tool nothing references,
+    // so knip fails the generated repo on the unreferenced dependency. This repo already
+    // gives agents Hono help via the `hono` Agent Skill, so the CLI is dead weight here.
+    const pkgPath = join(ctx.appDir, 'package.json');
+    const pkg = await readJson<{ devDependencies?: Record<string, string> }>(pkgPath);
+    delete pkg.devDependencies?.['@hono/cli'];
+    await writeJson(pkgPath, pkg);
   },
   scripts: {
     start: 'bun src/index.ts',
