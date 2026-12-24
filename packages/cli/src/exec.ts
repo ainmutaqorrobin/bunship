@@ -8,24 +8,31 @@ const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 let cachedBun: string | null = null;
 
 /**
+ * Where a real bun.exe may live on Windows, best first. PATH comes first so the CLI runs
+ * the bun the user's shell runs: with two installs, a stale ~/.bun copy used to win and
+ * fail preflight even though `bun --version` was new enough. The install dirs are only a
+ * fallback for shells whose PATH has not picked them up yet.
+ */
+export function bunExeCandidates(env: NodeJS.ProcessEnv): string[] {
+  const candidates: string[] = [];
+  for (const dir of (env.PATH ?? '').split(delimiter)) {
+    if (dir === '') continue;
+    candidates.push(join(dir, 'bun.exe'));
+    candidates.push(join(dir, 'node_modules', 'bun', 'bin', 'bun.exe'));
+  }
+  if (env.BUN_INSTALL) candidates.push(join(env.BUN_INSTALL, 'bin', 'bun.exe'));
+  if (env.USERPROFILE) candidates.push(join(env.USERPROFILE, '.bun', 'bin', 'bun.exe'));
+  return candidates;
+}
+
+/**
  * Locate a real bun.exe on Windows. spawn(shell:false) cannot run .cmd shims, and
  * npm-global installs (e.g. under nvm4w) put only bun.cmd on PATH — the actual exe
  * lives in the global node_modules next to the shim.
  */
 function findBunExe(): string {
   if (process.platform !== 'win32') return 'bun';
-  if (cachedBun) return cachedBun;
-  const candidates: string[] = [];
-  if (process.env.BUN_INSTALL) candidates.push(join(process.env.BUN_INSTALL, 'bin', 'bun.exe'));
-  if (process.env.USERPROFILE) {
-    candidates.push(join(process.env.USERPROFILE, '.bun', 'bin', 'bun.exe'));
-  }
-  for (const dir of (process.env.PATH ?? '').split(delimiter)) {
-    if (dir === '') continue;
-    candidates.push(join(dir, 'bun.exe'));
-    candidates.push(join(dir, 'node_modules', 'bun', 'bin', 'bun.exe'));
-  }
-  cachedBun = candidates.find((c) => existsSync(c)) ?? 'bun';
+  cachedBun ??= bunExeCandidates(process.env).find((c) => existsSync(c)) ?? 'bun';
   return cachedBun;
 }
 
