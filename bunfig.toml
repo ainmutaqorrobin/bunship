@@ -1,0 +1,12 @@
+[lint]
+# The categories below include rules that need types; leave those to `bun run typecheck`.
+typeAware = false
+ignorePatterns = ["packages/cli/templates"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "warn"
+
+[[lint.overrides]]
+files = ["packages/cli/src/**/*.ts"]
+rules = { "no-restricted-globals" = ["error", { name = "Bun", message = "The CLI must stay Node-compatible (npx consumers). Spawn bun as a child process instead." }] }

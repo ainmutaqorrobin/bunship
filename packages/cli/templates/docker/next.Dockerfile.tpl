@@ -1,7 +1,7 @@
 ﻿# syntax=docker/dockerfile:1
 # Next.js standalone build for a Bun monorepo (build with bun, run on node).
 
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:{{bunLine}}-alpine AS build
 WORKDIR /repo
 COPY package.json bun.lock bunfig.toml ./
 {{copyPkgJsons}}

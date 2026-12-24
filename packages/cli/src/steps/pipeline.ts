@@ -39,7 +39,7 @@ const STAGES: Stage[] = [
     background: agentSkills,
     steps: [scaffoldApps, postProcess, tooling, agentHooks, docker, cicd, install],
   },
-  // configs writes AGENTS.md and the oxlint/oxfmt/knip ignores from what agent-skills
+  // configs writes AGENTS.md and the lint/format/knip ignores from what agent-skills
   // actually installed, and finalize formats and commits everything: both wait for it.
   { steps: [configs, finalize] },
 ];

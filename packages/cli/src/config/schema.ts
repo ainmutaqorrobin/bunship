@@ -30,7 +30,7 @@ export interface ProjectConfig {
   docker: boolean;
   /** Implies docker. */
   cicd: boolean;
-  /** Agents to write an after-edit oxlint/oxfmt hook for; empty = none. */
+  /** Agents to write an after-edit lint/format hook for; empty = none. */
   agents: AgentId[];
   /** Skill packs to install for those agents; empty = none. Requires `agents`. */
   skills: SkillPackId[];

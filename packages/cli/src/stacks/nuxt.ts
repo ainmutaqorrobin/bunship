@@ -5,7 +5,7 @@ import { readJson, writeJson } from '../fsx';
 import { resolvePin } from './shared';
 import type { StackAdapter } from './types';
 
-const PIN = 'create-nuxt@3';
+const PIN = 'create-nuxt@4';
 
 export const nuxt: StackAdapter = {
   id: 'nuxt',

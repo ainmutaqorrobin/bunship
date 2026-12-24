@@ -13,7 +13,7 @@ under `templates/stacks/express`) because there is no official Express scaffolde
 more.
 
 `packages/cli` is the only package; the root is a private workspace. The repo dogfoods the exact
-toolchain it generates (oxlint/oxfmt/knip/husky), so the root `bun run check` and the generated
+toolchain it generates (`bun lint`/`bun fmt`/knip/husky), so the root `bun run check` and the generated
 repo's `bun run check` are the same shape.
 
 ## Commands
@@ -89,7 +89,7 @@ Order matters in non-obvious ways:
 
 - `tooling` runs _after_ `post-process`, and writes only what `bun install` reads (root
   `package.json`, `bunfig.toml`) plus git hygiene and the README.
-- `configs` writes the oxlint/oxfmt/knip configs and `AGENTS.md`. It reads each app's final
+- `configs` writes the lint/format/knip configs and `AGENTS.md`. It reads each app's final
   `package.json` (that's how knip's `ignoreDependencies` get filtered against real deps), and
   it describes the skills that actually landed, so it waits for `agent-skills`.
 - `install` runs `git init` before `bun install` because husky's `prepare` needs `.git`.
@@ -106,7 +106,7 @@ them in web → mobile → api order. An adapter contributes:
 - `scaffold(ctx)` — run the official scaffolder (or copy an internal template)
 - `postProcess(ctx)` — framework-specific fixups, run _after_ step-owned `universalCleanup`
 - `scripts` — merged into the app's package.json only if missing
-- `tooling` — fragments (`oxlintRules`, `knipWorkspace`, `gitignore`, …) that the `tooling` step
+- `tooling` — fragments (`lintRules`, `knipWorkspace`, `gitignore`, …) that the `tooling` step
   **aggregates across all selected adapters** into the root configs
 - `docker` — `DockerSpec` (template, ports, health path, plus a `dev` fragment saying how that
   framework's dev server binds `0.0.0.0` inside a container)
@@ -150,7 +150,7 @@ everything via `deps.alwaysBundle`), so there's no semver library to lean on.
 `src/agents.ts` is a registry of coding agents (`AgentId`) → the hook config file each one
 reads, all pointing at one shared `scripts/agent-format.ts` (templated from
 `templates/agent-hooks/`). The `agent-hooks` step writes them. `tooling` runs first because
-it sets the oxfmt extension list the script mirrors (`rc.formatExtensions`), and `configs`
+it sets the format extension list the script mirrors (`rc.formatExtensions`), and `configs`
 writes the knip `entry` for the script (nothing imports it, so knip would otherwise flag it as
 an unused file and break the generated repo's own gate).
 
@@ -176,7 +176,7 @@ also drops a renamed skill among valid ones with exit 0. Failures degrade to a w
 `agentSkills.failed` in the manifest, never a failed run.
 
 Ordering: `agent-skills` runs in the background and finishes **before** `configs`, which
-writes the `AGENTS.md` skills table and the oxfmt/oxlint/knip ignores from `rc.agentSkills`
+writes the `AGENTS.md` skills table and the lint/format/knip ignores from `rc.agentSkills`
 (what landed, not the plan).
 The knip `ignore` is only written for skill dirs that actually contain scripts, or knip
 reports the entry as a stale hint in every run. Adapters can also append lines to
@@ -217,14 +217,20 @@ target dir if this run created it, and exits 130.
 
 - **Write files with `writeFileLf`/`writeJson` from `fsx.ts`**, never raw `fs.writeFile`. Generated
   repos are LF-only with a trailing newline and no BOM (they also get `.gitattributes` with
-  `* text=auto eol=lf`), which is what keeps `oxfmt --check` green on Windows.
+  `* text=auto eol=lf`), which is what keeps `bun fmt --check` green on Windows.
 - **Windows is a first-class target**, not an afterthought — CI builds and tests on
   `windows-latest`. `exec.ts` hunts for a real `bun.exe` because `spawn(shell:false)` can't run
   `.cmd` shims. Scaffolders misbehave differently there (create-vite mangles absolute paths, so it
   gets a relative dir plus `cwd`); those workarounds are load-bearing and commented as such.
-- `oxfmt` is **exact-pinned** (not `^`) in both this repo and `versions.ts` for generated repos:
-  it's beta, and formatting churn between versions would break `format:check` on untouched repos.
-  Bump with `bun update oxfmt && bun run format`.
+- **Lint and format come from Bun itself** (`bun lint`, `bun fmt`, both with `--staged`), here and
+  in generated repos. Don't add oxlint, oxfmt, ESLint, Prettier or lint-staged back. Lint rules
+  live in `bunfig.toml` `[lint]`; format options live in `.prettierrc` rather than `[fmt]`,
+  because Bun has no language server and that file is what the VS Code Prettier extension reads.
+- The Bun version now decides formatter output, so generated CI and Docker images track one minor
+  (`BUN_LINE` in `versions.ts`). Bump it together with `bun-version` in `.github/workflows/`, then
+  run `bun run format`. `BUN_MIN` is the floor preflight enforces.
+- `typecheck` deliberately stays on each framework's own `tsc`/`vue-tsc`: `bun check` follows
+  TypeScript 7.1, while templates pin 5.x/6.x and still need that `typescript` to build.
 - Generated-repo dependency versions live in `src/versions.ts`, not scattered across steps.
 - The product name lives only in `src/branding.ts`.
 - Comments in this codebase explain _why_ — upstream bug numbers, platform quirks, ordering

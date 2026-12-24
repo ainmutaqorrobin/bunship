@@ -1,20 +1,20 @@
+import type { LintConfig } from '../bunfig';
 import type { ProjectConfig, StackId } from '../config/schema';
 import type { Reporter } from '../reporter/types';
 import type { SkillRef } from '../skills';
 
 /** Declarative contributions an adapter makes to root-level files (aggregated by steps). */
 interface ToolingFragment {
-  oxlintPlugins?: string[];
-  /** Rule overrides merged into the generated .oxlintrc.json `rules` object. */
-  oxlintRules?: Record<string, unknown>;
-  /** File-scoped entries appended to the generated .oxlintrc.json `overrides` array. */
-  oxlintOverrides?: Array<Record<string, unknown>>;
+  /** Merged into `[lint.rules]` in the generated bunfig.toml. */
+  lintRules?: Record<string, unknown>;
+  /** File-scoped `[[lint.overrides]]` entries for the generated bunfig.toml. */
+  lintOverrides?: LintConfig['overrides'];
   /** Merged into knip.json under `workspaces["apps/<dir>"]`. Empty object = plugins auto-detect. */
   knipWorkspace?: Record<string, unknown>;
   /** Metro/Expo needs a flat node_modules; forces bunfig `linker = "hoisted"`. */
   hoistedLinker?: boolean;
   gitignore?: string[];
-  /** Extra file extensions oxfmt should cover in lint-staged (e.g. "vue"). */
+  /** Extra file extensions the agent format hook should cover (e.g. "vue"). */
   formatExtensions?: string[];
   /** Framework-specific lines appended to the root AGENTS.md "Conventions" list. */
   agentsMd?: string[];

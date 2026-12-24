@@ -7,7 +7,7 @@ import type { Step } from './types';
 
 /**
  * Writes one shared format/lint script plus a tiny per-agent hook config pointing at it,
- * so every edit an AI agent makes is already oxlint --fix'd and oxfmt'd before a human
+ * so every edit an AI agent makes is already `bun lint --fix`ed and `bun fmt`ed before a human
  * runs `bun run check`. Runs after `tooling`, which owns the extension list the script
  * mirrors and the knip/.gitignore entries these files need.
  */
@@ -21,7 +21,7 @@ export const agentHooks: Step = {
 
     task.update(AGENT_FORMAT_SCRIPT);
     await copyTemplate('agent-hooks/agent-format.ts.tpl', join(root, AGENT_FORMAT_SCRIPT), {
-      // Regex alternation of the oxfmt-only extensions tooling settled on (json, md, vue, …).
+      // Regex alternation of the format-only extensions tooling settled on (json, md, vue, …).
       formatExts: rc.formatExtensions.join('|'),
     });
 

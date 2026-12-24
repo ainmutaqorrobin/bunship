@@ -28,7 +28,7 @@ own scaffolder, so they always match upstream output.
 
 Each app is then patched to fit the monorepo: workspace package name
 (`@<project>/<app>`), non-conflicting dev ports, a `/health` endpoint on API stacks, and
-formatting normalized with oxfmt.
+formatting normalized with `bun fmt`.
 
 ## What you get after running it
 
@@ -38,17 +38,17 @@ my-startup/
 │   ├── web/                 your chosen web framework (official scaffolder output)
 │   ├── mobile/              Expo (if selected)
 │   └── api/                 your chosen API framework
-├── package.json             bun workspaces + scripts (below), engines pinned to Bun 1.3
-├── .oxlintrc.json           linting (oxlint)
-├── .oxfmtrc.json            formatting (oxfmt)
+├── package.json             bun workspaces + scripts (below), needs Bun 1.5+
+├── bunfig.toml              linter rules (`bun lint`) + hoisted linker
+├── .prettierrc              formatter options (`bun fmt`, also read by editors)
 ├── knip.json                unused files / exports / deps
-├── .husky/                  pre-commit lint-staged · pre-push full check
+├── .husky/                  pre-commit lint + format of staged files · pre-push full check
 ├── .vscode/                 settings + recommended extensions
 ├── AGENTS.md + CLAUDE.md    conventions for AI coding agents
 ├── .gitignore · .gitattributes · .env.example · README.md
 │
 │   with --agents (default: claude):
-├── scripts/agent-format.ts  oxlint --fix + oxfmt on every file an agent edits
+├── scripts/agent-format.ts  bun lint --fix + bun fmt on every file an agent edits
 ├── .claude/settings.json    …and one tiny hook config per chosen agent
 │
 │   with --skills (default: stack):
@@ -74,11 +74,11 @@ The generated root `package.json` gives you:
 | `bun run dev:web` / `dev:api` | one app (one script per selected app)            |
 | `bun run build`               | build every app                                  |
 | `bun run check`               | lint + format:check + typecheck + knip           |
-| `bun run lint` / `format`     | oxlint / oxfmt (with `:fix` / `:check` variants) |
+| `bun run lint` / `format`     | `bun lint` / `bun fmt` (+ `:fix` / `:check`)     |
 | `bun run docker:dev`          | every app in Docker with hot reload (`--docker`) |
 | `bun run docker:prod`         | local prod-parity run of the images CI deploys   |
 
-The CLI finishes by running `git init`, `bun install`, an oxfmt pass, and a first commit.
+The CLI finishes by running `git init`, `bun install`, a `bun fmt` pass, and a first commit.
 Every generated repo passes `bun run check` and `bun run build` from its very first commit,
 and this project's nightly CI matrix checks that against the latest upstream scaffolders.
 
@@ -134,8 +134,8 @@ conventions. Boilerplate comes from official scaffolders, not from model output.
 ## Format-on-edit hooks for AI agents
 
 An agent that edits a file rarely formats it. `--agents` fixes that at the source. Every
-file the agent touches is run through `oxlint --fix` + `oxfmt` the moment the edit lands,
-using the exact rules lint-staged applies at commit, so the diff is already clean by the
+file the agent touches is run through `bun lint --fix` + `bun fmt` the moment the edit lands,
+using the exact rules the pre-commit hook applies, so the diff is already clean by the
 time you look at it.
 
 One shared script does the work (`scripts/agent-format.ts`, run by bun, no extra
@@ -183,7 +183,7 @@ read the shared `.agents/skills/`. Claude Code reads `.claude/skills/` and Winds
 `.windsurf/skills/`, so those two get a copy. These are real copies, not symlinks, because
 symlinks need Developer Mode on Windows and the skills CLI silently writes nothing without
 it. `skills-lock.json` pins sources and hashes, and `bunx skills update` refreshes them. Skill
-directories are excluded from oxlint/oxfmt/knip so third-party content never breaks
+directories are excluded from lint/format/knip so third-party content never breaks
 `bun run check`.
 
 A skill that cannot be fetched (repo renamed, offline) does not fail the run. It is
@@ -193,7 +193,8 @@ and `--json` installs none unless asked.
 
 ## Requirements
 
-**Bun ≥ 1.3** on PATH, plus git (unless `--no-git`). The CLI itself needs Node ≥ 22.20,
+**Bun ≥ 1.5** on PATH, plus git (unless `--no-git`). 1.5 is the first version with `bun lint`,
+which generated repos use instead of installing a linter and formatter. The CLI itself needs Node ≥ 22.20,
 so `npx create-bunship` works too. That is the floor of the skills CLI it drives, and
 Node 20 is past end of life.
 

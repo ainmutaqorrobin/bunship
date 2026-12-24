@@ -1,7 +1,7 @@
 # Templates
 
 Static files copied (and `{{var}}`-rendered for `.tpl` files) into generated projects.
-Root-level configs (package.json, oxc/knip configs, hooks, READMEs) are generated
+Root-level configs (package.json, lint/format/knip configs, hooks, READMEs) are generated
 programmatically by the tooling step. Only genuinely static content lives here.
 
 | Dir       | Contents                                                                                             |

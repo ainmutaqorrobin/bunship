@@ -17,8 +17,8 @@ export interface Manifest {
   root: string;
   apps: ManifestApp[];
   tooling: {
-    linter: 'oxlint';
-    formatter: 'oxfmt';
+    linter: 'bun lint';
+    formatter: 'bun fmt';
     knip: true;
     husky: boolean;
     bunLinker: 'isolated' | 'hoisted';
@@ -26,7 +26,7 @@ export interface Manifest {
   scripts: Record<string, string>;
   docker: { compose: string; composeDev: string; services: string[] } | null;
   cicd: { workflows: string[]; requiredSecrets: string[]; environments: string[] } | null;
-  /** After-edit oxlint/oxfmt hooks written for coding agents; null = none requested. */
+  /** After-edit lint/format hooks written for coding agents; null = none requested. */
   agentHooks: { agents: AgentId[]; script: string; files: string[] } | null;
   /**
    * SKILL.md packs for those agents; null = none requested. A skill that could not be
@@ -98,8 +98,8 @@ export function buildManifest(
     root: cfg.targetDir,
     apps: parts.apps,
     tooling: {
-      linter: 'oxlint',
-      formatter: 'oxfmt',
+      linter: 'bun lint',
+      formatter: 'bun fmt',
       knip: true,
       husky: cfg.git,
       bunLinker: parts.bunLinker,

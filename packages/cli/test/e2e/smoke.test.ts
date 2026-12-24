@@ -48,8 +48,7 @@ describe.skipIf(!hasDist)('smoke: express-only scaffold via node dist', () => {
       'README.md',
       'AGENTS.md',
       'CLAUDE.md',
-      '.oxlintrc.json',
-      '.oxfmtrc.json',
+      '.prettierrc',
       'knip.json',
       'bunfig.toml',
       '.gitattributes',
@@ -58,6 +57,16 @@ describe.skipIf(!hasDist)('smoke: express-only scaffold via node dist', () => {
     ]) {
       expect(existsSync(join(target, rel))).toBe(true);
     }
+    // Bun >= 1.5 lints and formats by itself: the generated repo must not install tools for it.
+    const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    expect(Object.keys(pkg.devDependencies)).toEqual(['knip', 'typescript']);
+    expect(pkg.scripts['lint']).toBe('bun lint');
+    expect(pkg.scripts['format']).toBe('bun fmt');
+    expect(readFileSync(join(target, 'bunfig.toml'), 'utf8')).toContain('[lint.categories]');
+
     // --no-git ⇒ no hooks; scaffolder residue must never survive
     expect(existsSync(join(target, '.husky'))).toBe(false);
     expect(existsSync(join(target, 'apps', 'api', '.git'))).toBe(false);
