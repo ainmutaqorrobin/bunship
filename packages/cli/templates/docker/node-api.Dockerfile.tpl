@@ -1,7 +1,7 @@
 ﻿# syntax=docker/dockerfile:1
 # TypeScript API (NestJS / Express / Fastify): build with bun, run compiled JS on node.
 
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:{{bunLine}}-alpine AS build
 WORKDIR /repo
 COPY package.json bun.lock bunfig.toml ./
 {{copyPkgJsons}}
@@ -9,7 +9,7 @@ RUN bun install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN bun run --filter '{{pkgName}}' build
 
-FROM oven/bun:1.3-alpine AS prod-deps
+FROM oven/bun:{{bunLine}}-alpine AS prod-deps
 WORKDIR /repo
 COPY package.json bun.lock bunfig.toml ./
 {{copyPkgJsons}}

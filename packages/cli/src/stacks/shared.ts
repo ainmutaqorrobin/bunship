@@ -46,14 +46,15 @@ const JUNK = [
   'prettier.config.mjs',
   'biome.json',
   'biome.jsonc',
-  // Some scaffolders (e.g. create-vite@9) now ship oxc configs themselves; the root
-  // config must stay the single source of truth (oxlint is nearest-config-wins).
+  // Some scaffolders (e.g. create-vite@9) now ship oxc configs themselves. `bun lint` reads
+  // those natively and the nearest config wins, so the root one must be the only one.
   '.oxlintrc.json',
   '.oxlintrc.jsonc',
   '.oxfmtrc.json',
   '.oxfmtrc.jsonc',
   'oxlint.config.ts',
   'oxlint.config.mts',
+  'oxfmt.config.ts',
   'AGENTS.md',
   'CLAUDE.md',
 ];
@@ -80,7 +81,7 @@ function isLintFormatDep(dep: string): boolean {
   );
 }
 
-/** Step-owned cleanup applied to every scaffolded app (root oxc replaces per-app linters). */
+/** Step-owned cleanup applied to every scaffolded app (root bun lint/fmt replace per-app linters). */
 export async function universalCleanup(ctx: AppCtx): Promise<void> {
   for (const name of JUNK) {
     const target = join(ctx.appDir, name);
@@ -104,7 +105,7 @@ export async function ensureAppPackageJson(ctx: AppCtx, adapter: StackAdapter): 
   pkg.name = ctx.pkgName;
   pkg.private = true;
   pkg.scripts ??= {};
-  // Per-app lint/format scripts are replaced by the root oxc toolchain. Scaffolders now ship
+  // Per-app lint/format scripts are replaced by the root `bun lint`/`bun fmt`. Scaffolders now ship
   // oxlint/oxfmt scripts too (nest 12, create-vite 9), and those would break once their
   // per-app deps are stripped — `oxlint --type-aware` needs oxlint-tsgolint, which goes.
   for (const [key, command] of Object.entries(pkg.scripts)) {

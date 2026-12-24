@@ -5,12 +5,12 @@ A CLI that scaffolds production-ready **Bun monorepos** by orchestrating each fr
 top:
 
 - **Bun**: package manager + workspaces (`bun --filter '*' dev`)
-- **oxc**: `oxlint` (linting) + `oxfmt` (formatting)
+- **`bun lint` + `bun fmt`**: Bun's built-in linter and formatter, so there is no ESLint, Prettier or oxc package to install
 - **knip**: unused files, exports, and dependencies
-- **husky + lint-staged**: pre-commit format/lint, pre-push full check
+- **husky**: pre-commit lint/format on staged files (`--staged`), pre-push full check
 - optional **Docker**: prod-parity `compose.yaml` plus a hot-reload dev stack (`bun run docker:dev`)
 - optional **GitHub Actions CI/CD**: VPS deploy (image → registry → SSH → compose → Nginx/TLS)
-- optional **AI-agent hooks**: every file Claude Code / Cursor / Copilot / Codex / Gemini / Windsurf edits is oxlint-fixed + oxfmt'd on the spot
+- optional **AI-agent hooks**: every file Claude Code / Cursor / Copilot / Codex / Gemini / Windsurf edits is lint-fixed + formatted on the spot
 - optional **agent skills**: official/author-maintained `SKILL.md` playbooks for each selected framework (Vercel, Expo, Hono, Fastify, …) installed where those agents read them, wired into `AGENTS.md`
 
 Because apps come from official scaffolders, generated code always matches upstream, and AI
@@ -27,7 +27,7 @@ Scaffold it, ship it: `bun create bunship`, then push.
 | API    | NestJS · Express · Hono · Fastify | `nest new` · built-in TS template · `create-hono` · `fastify generate` |
 
 Every slot is optional. Each app is patched into the workspace (package name, ports,
-`/health` endpoint on APIs) and normalized with oxfmt, so `bun run check` and
+`/health` endpoint on APIs) and normalized with `bun fmt`, so `bun run check` and
 `bun run build` pass from the first commit.
 
 ## What a run produces
@@ -36,7 +36,7 @@ Every slot is optional. Each app is patched into the workspace (package name, po
 my-startup/
 ├── apps/{web,mobile,api}    official scaffolder output, workspace-wired
 ├── package.json             bun workspaces · dev / dev:<app> / build / check scripts
-├── .oxlintrc.json · .oxfmtrc.json · knip.json
+├── bunfig.toml · .prettierrc · knip.json
 ├── .husky/ · .vscode/ · AGENTS.md · CLAUDE.md · .env.example
 ├── scripts/agent-format.ts + .claude/settings.json …  (--agents)
 ├── .agents/skills/ · .claude/skills/ · skills-lock.json  (--skills)
@@ -45,7 +45,7 @@ my-startup/
 └── deploy/                  VPS bundle: compose, nginx + TLS, bootstrap guide
 ```
 
-Finishes with `git init` → `bun install` → oxfmt pass → first commit. Full flag reference
+Finishes with `git init` → `bun install` → `bun fmt` pass → first commit. Full flag reference
 and details: [packages/cli/README.md](packages/cli/README.md).
 
 With `--docker` you get two stacks: `bun run docker:prod` (the images CI deploys) and

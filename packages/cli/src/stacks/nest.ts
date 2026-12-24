@@ -5,7 +5,7 @@ import { ensureDir, readJson, writeFileLf, writeJson } from '../fsx';
 import { patchFileOrWarn, resolvePin } from './shared';
 import type { StackAdapter } from './types';
 
-const PIN = '@nestjs/cli@11';
+const PIN = '@nestjs/cli@12';
 
 const HEALTH_CONTROLLER = `import { Controller, Get } from '@nestjs/common';
 
@@ -121,15 +121,14 @@ export const nest: StackAdapter = {
     },
   ],
   tooling: {
-    oxlintRules: {
+    lintRules: {
       // Empty @Module() classes are the Nest idiom.
-      'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
     },
     knipWorkspace: {
-      // Setting `entry` replaces knip's defaults, so main.ts must be listed too.
-      // The e2e suite runs from its own config (jest on 11, vitest on 12), which
-      // knip can't trace back to these files.
-      entry: ['src/main.ts', 'test/**/*.e2e-spec.ts'],
+      // knip's Nest plugin finds src/main.ts by itself. The e2e suite runs from its own
+      // config (jest on 11, vitest on 12), which knip can't trace back to these files.
+      entry: ['test/**/*.e2e-spec.ts'],
       // Used through Nest's framework indirection (platform-express typings, sourcemap
       // support at runtime, webpack-mode builds) — invisible to static analysis.
       // Filtered against the app's real dependencies before knip.json is written, so

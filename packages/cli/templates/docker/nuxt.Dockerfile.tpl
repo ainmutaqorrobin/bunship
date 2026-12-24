@@ -1,7 +1,7 @@
 ﻿# syntax=docker/dockerfile:1
 # Nuxt: build with bun; Nitro's .output is fully self-contained (no node_modules needed).
 
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:{{bunLine}}-alpine AS build
 WORKDIR /repo
 COPY package.json bun.lock bunfig.toml ./
 {{copyPkgJsons}}

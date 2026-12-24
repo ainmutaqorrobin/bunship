@@ -10,10 +10,10 @@
     "build": "bun --filter '*' build",
     "test": "bun test",
     "typecheck": "bun --filter '*' typecheck",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "knip": "knip",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run knip",
     "release": "bun packages/cli/scripts/release.ts",
@@ -25,22 +25,10 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "knip": "^6.27.0",
-    "lint-staged": "^17.0.0",
-    "oxfmt": "0.59.0",
-    "oxlint": "^1.74.0",
+    "knip": "^6.58.0",
     "typescript": "^5.9.0"
   },
-  "lint-staged": {
-    "**/*.{ts,tsx,js,jsx,mjs,cjs}": [
-      "oxlint --fix",
-      "oxfmt"
-    ],
-    "**/*.{json,jsonc,md,yml,yaml,css}": [
-      "oxfmt"
-    ]
-  },
   "engines": {
-    "bun": ">=1.3.0 <1.4.0"
+    "bun": ">=1.5.0"
   }
 }

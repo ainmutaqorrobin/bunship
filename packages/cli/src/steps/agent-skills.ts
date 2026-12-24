@@ -39,7 +39,7 @@ function failureReason(err: unknown): string {
  * generated repo carries whatever the skill's maintainer ships today.
  *
  * Runs in the background of the scaffold → install stage (see pipeline.ts) and finishes
- * before `configs`, which writes the AGENTS.md skills table and the oxfmt/oxlint/knip
+ * before `configs`, which writes the AGENTS.md skills table and the lint/format/knip
  * ignores from `rc.agentSkills`, i.e. from what actually landed.
  * A third-party repo renaming a directory must not cost the user the whole scaffold,
  * so failures here degrade to a warning plus a `failed` entry in the manifest.

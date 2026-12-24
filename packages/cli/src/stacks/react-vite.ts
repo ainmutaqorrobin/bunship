@@ -42,8 +42,7 @@ export const reactVite: StackAdapter = {
     },
   ],
   tooling: {
-    oxlintPlugins: ['react', 'jsx-a11y'],
-    oxlintRules: {
+    lintRules: {
       'react/react-in-jsx-scope': 'off',
       'import/no-unassigned-import': 'off',
     },

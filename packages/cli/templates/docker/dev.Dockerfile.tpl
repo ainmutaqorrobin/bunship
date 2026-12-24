@@ -7,7 +7,7 @@
 # — bind mounts do not deliver inotify events from Windows or macOS hosts, which is
 # exactly where hot reload silently stops working.
 
-FROM oven/bun:1.3-alpine
+FROM oven/bun:{{bunLine}}-alpine
 # Framework CLIs (next, nuxt, vite, nest) are node-shebang bins and the bun image
 # ships no node.
 RUN apk add --no-cache nodejs

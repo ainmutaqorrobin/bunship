@@ -327,8 +327,8 @@ function main(): void {
   const stem = join(RESULTS_DIR, `${stamp}-${platform()}-${arch()}`);
   writeFileSync(`${stem}.json`, `${JSON.stringify({ env, results }, null, 2)}\n`);
   writeFileSync(`${stem}.md`, `${lines.join('\n')}\n`);
-  // The results are committed, so they must pass the repo's own `oxfmt --check`.
-  spawnSync('bun', ['x', 'oxfmt', `${stem}.json`, `${stem}.md`], { stdio: 'ignore' });
+  // The results are committed, so they must pass the repo's own `bun fmt --check`.
+  spawnSync('bun', ['fmt', '--no-script', `${stem}.json`, `${stem}.md`], { stdio: 'ignore' });
   rmSync(work, { recursive: true, force: true });
   console.log(`\n${lines.join('\n')}\n\nWrote ${stem}.json and ${stem}.md`);
 }

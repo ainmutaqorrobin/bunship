@@ -3,12 +3,11 @@ import { join } from 'node:path';
 
 import { AGENT_FORMAT_SCRIPT, selectedAgentHooks } from '../agents';
 import { BIN_NAME } from '../branding';
+import { type LintConfig, renderBunfig } from '../bunfig';
 import { readJson, writeFileLf, writeJson } from '../fsx';
 import { plannedSkills, SKILLS_LOCK_FILE, skillDirs } from '../skills';
 import { selectedAdapters } from '../stacks/registry';
 import type { Step } from './types';
-
-const BASE_OXLINT_PLUGINS = ['import', 'typescript', 'unicorn'];
 
 /**
  * Adapters declare `ignoreDependencies` against the pinned scaffolder's output. When a
@@ -52,13 +51,13 @@ async function containsScripts(dir: string): Promise<boolean> {
 }
 
 /**
- * The oxlint/oxfmt/knip configs and AGENTS.md. Split from `tooling` because they describe
+ * The lint/format/knip configs and AGENTS.md. Split from `tooling` because they describe
  * what agent-skills installed, and that step runs in the background until here (see
  * pipeline.ts). `finalize` formats with these configs, so it runs after this.
  */
 export const configs: Step = {
   id: 'configs',
-  title: 'Writing oxc + knip configs and AGENTS.md',
+  title: 'Writing lint, format + knip configs and AGENTS.md',
   enabled: () => true,
   async run(rc, task) {
     const { cfg } = rc;
@@ -79,16 +78,13 @@ export const configs: Step = {
     }
 
     // Aggregate adapter fragments.
-    const oxlintPlugins = new Set(BASE_OXLINT_PLUGINS);
-    const oxlintRules: Record<string, unknown> = {};
-    const oxlintOverrides: Array<Record<string, unknown>> = [];
+    const lint: LintConfig = { rules: {}, overrides: [], ignorePatterns: skillIgnores };
     const agentsMdExtra: string[] = [];
     const knipWorkspaces: Record<string, unknown> = { '.': {} };
     for (const a of adapters) {
-      for (const p of a.tooling.oxlintPlugins ?? []) oxlintPlugins.add(p);
       agentsMdExtra.push(...(a.tooling.agentsMd ?? []));
-      Object.assign(oxlintRules, a.tooling.oxlintRules ?? {});
-      oxlintOverrides.push(...(a.tooling.oxlintOverrides ?? []));
+      Object.assign(lint.rules, a.tooling.lintRules);
+      lint.overrides.push(...(a.tooling.lintOverrides ?? []));
       knipWorkspaces[`apps/${a.dirName}`] = await pruneIgnoredDeps(
         root,
         a.dirName,
@@ -97,31 +93,17 @@ export const configs: Step = {
     }
 
     // Lint / format / knip configs
-    task.update('oxc + knip configs');
-    await writeJson(join(root, '.oxlintrc.json'), {
-      $schema: './node_modules/oxlint/configuration_schema.json',
-      plugins: [...oxlintPlugins].toSorted(),
-      categories: { correctness: 'error', suspicious: 'warn' },
-      ...(Object.keys(oxlintRules).length > 0 ? { rules: oxlintRules } : {}),
-      ...(oxlintOverrides.length > 0 ? { overrides: oxlintOverrides } : {}),
-      env: { browser: true, node: true },
-      ignorePatterns: [
-        '**/dist',
-        '**/node_modules',
-        '**/.next',
-        '**/.nuxt',
-        '**/.output',
-        '**/.expo',
-        ...skillIgnores,
-      ],
-    });
-    await writeJson(join(root, '.oxfmtrc.json'), {
-      $schema: './node_modules/oxfmt/configuration_schema.json',
-      printWidth: 100,
-      singleQuote: true,
+    task.update('lint, format + knip configs');
+    await writeFileLf(join(root, 'bunfig.toml'), renderBunfig(rc.bunLinker, lint));
+    // .prettierrc rather than bunfig's [fmt]: `bun fmt` reads both, editors only this one.
+    await writeJson(join(root, '.prettierrc'), { printWidth: 100, singleQuote: true });
+    if (skillIgnores.length > 0) {
       // skills-lock.json is rewritten by `bunx skills update` in its own style.
-      ...(skillIgnores.length > 0 ? { ignorePatterns: [...skillIgnores, SKILLS_LOCK_FILE] } : {}),
-    });
+      await writeFileLf(
+        join(root, '.prettierignore'),
+        [...skillIgnores, SKILLS_LOCK_FILE].join('\n'),
+      );
+    }
     if (agentHooks.length > 0) {
       // The hook script is only ever spawned by agent configs, which knip cannot see.
       knipWorkspaces['.'] = { entry: [AGENT_FORMAT_SCRIPT] };
@@ -152,15 +134,15 @@ export const configs: Step = {
       'bun install            # bun is the ONLY package manager here',
       'bun run dev            # all dev servers; dev:<app> for one',
       'bun run build',
-      'bun run check          # oxlint + oxfmt --check + typecheck + knip — must pass before pushing',
+      'bun run check          # lint + format check + typecheck + knip — must pass before pushing',
       'bun run lint:fix       # autofix lint',
-      'bun run format         # oxfmt writes',
+      'bun run format         # bun fmt, writes',
       '```',
       '',
       '## Conventions',
       '',
-      '- Lint/format configs live at the ROOT ONLY (`.oxlintrc.json`, `.oxfmtrc.json`).',
-      '  Never add per-app ESLint/Prettier/oxc configs.',
+      '- Lint/format configs live at the ROOT ONLY (`[lint]` in `bunfig.toml`, `.prettierrc`).',
+      '  `bun lint` and `bun fmt` are built into Bun: never add ESLint, Prettier, oxlint or oxfmt.',
       '- `knip.json` governs unused-code detection; add intentional exceptions there.',
       '- `bunfig.toml` pins the hoisted linker — do not remove it (Turbopack/Metro need it).',
       ...(cfg.stacks.api
@@ -175,13 +157,13 @@ export const configs: Step = {
         : []),
       ...(cfg.git
         ? [
-            '- Pre-commit runs lint-staged (oxlint --fix + oxfmt on staged files); pre-push runs `bun run check`.',
+            '- Pre-commit runs `bun lint --staged --fix` + `bun fmt --staged`; pre-push runs `bun run check`.',
           ]
         : []),
       ...(agentHooks.length > 0
         ? [
             `- Your after-edit hook (${agentHooks.map((h) => h.hint).join('; ')}) already runs`,
-            `  \`${AGENT_FORMAT_SCRIPT}\` on every file you touch — do not re-run oxfmt/oxlint by hand.`,
+            `  \`${AGENT_FORMAT_SCRIPT}\` on every file you touch — do not re-run lint or format by hand.`,
           ]
         : []),
       ...agentsMdExtra,
@@ -201,7 +183,7 @@ export const configs: Step = {
             ...skills.map((s) => `| \`${s.name}\` | ${s.by} | ${s.about} |`),
             '',
             `- Pinned in \`${SKILLS_LOCK_FILE}\`; refresh with \`bunx skills update\`, find more at https://skills.sh.`,
-            '- Skill directories are excluded from oxlint/oxfmt/knip — never edit or format them by hand.',
+            '- Skill directories are excluded from lint/format/knip — never edit or format them by hand.',
           ]
         : []),
     ].join('\n');

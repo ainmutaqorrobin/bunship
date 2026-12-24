@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { writeFileLf } from '../fsx';
 import { selectedAdapters } from '../stacks/registry';
 import { copyTemplate } from '../template';
+import { BUN_LINE } from '../versions';
 import type { Step } from './types';
 
 const REQUIRED_SECRETS = ['VPS_SSH_PRIVATE_KEY', 'VPS_HOST', 'VPS_USER', 'VPS_APP_DIR'];
@@ -12,7 +13,7 @@ function ciYml(services: string[]): string {
     '      - uses: actions/checkout@v4',
     '      - uses: oven-sh/setup-bun@v2',
     '        with:',
-    '          bun-version: 1.3.x',
+    `          bun-version: ${BUN_LINE}.x`,
     '      - run: bun install --frozen-lockfile',
   ];
   return [

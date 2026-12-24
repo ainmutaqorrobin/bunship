@@ -20,11 +20,11 @@ export const finalize: Step = {
     if (cfg.install) {
       // Scaffolders ship their own formatting style; normalize once so the repo
       // passes `bun run check` from its very first commit.
-      task.update('formatting (oxfmt)');
+      task.update('formatting (bun fmt)');
       try {
         await exec('bun', ['run', 'format'], { cwd });
       } catch {
-        rc.report.warn('oxfmt failed — run `bun run format` manually.');
+        rc.report.warn('bun fmt failed — run `bun run format` manually.');
       }
     } else {
       rc.report.warn('--no-install: run `bun install && bun run format` before the first commit.');

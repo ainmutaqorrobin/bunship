@@ -1,7 +1,7 @@
 // Formats and lint-fixes the file(s) an AI coding agent just edited, so agent output is
 // already clean by the time a human runs `bun run check`. Wired up by the hook configs
-// at the repo root (.claude/settings.json, .cursor/hooks.json, …); the rules mirror
-// lint-staged exactly, so a hook-clean file is also a commit-clean file.
+// at the repo root (.claude/settings.json, .cursor/hooks.json, …); the commands are the
+// ones the pre-commit hook runs, so a hook-clean file is also a commit-clean file.
 //
 // Every agent describes the edit as JSON on stdin, each in its own shape — Claude and
 // Gemini use `tool_input.file_path`, Cursor `file_path`, Windsurf `tool_info.file_path`,
@@ -11,7 +11,7 @@
 //
 //   bun scripts/agent-format.ts apps/api/src/index.ts
 //
-// Contract: runs under bun (uses `bun x` for the repo's own oxlint/oxfmt), never fails
+// Contract: runs under bun (`bun lint` and `bun fmt` are built in), never fails
 // the agent's turn, and writes nothing to stdout — several agents parse stdout as JSON.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Same file classes as the root package.json `lint-staged` block.
 const LINTABLE = /\.(?:[cm]?js|[jt]sx?)$/i;
 const FORMATTABLE = /\.(?:{{formatExts}})$/i;
 const PATH_KEYS = new Set(['file_path', 'filePath', 'path', 'absolute_path']);
@@ -86,15 +85,15 @@ function editedFiles(): string[] {
   return [...new Set(files)];
 }
 
-function bunx(args: string[]): void {
-  // process.execPath is bun here; `bun x` resolves the repo-local binaries first.
+function bun(args: string[]): void {
+  // process.execPath is bun here.
   // stdout is discarded on purpose (see contract); diagnostics still reach stderr.
-  spawnSync(process.execPath, ['x', ...args], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+  spawnSync(process.execPath, args, { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
 const files = editedFiles();
 if (files.length > 0) {
   const lintable = files.filter((f) => LINTABLE.test(f));
-  if (lintable.length > 0) bunx(['oxlint', '--fix', ...lintable]);
-  bunx(['oxfmt', ...files]);
+  if (lintable.length > 0) bun(['lint', '--no-script', '--fix', ...lintable]);
+  bun(['fmt', '--no-script', ...files]);
 }

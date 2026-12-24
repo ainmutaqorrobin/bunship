@@ -5,7 +5,7 @@ import { writeFileLf } from '../fsx';
 import { resolvePin } from './shared';
 import type { StackAdapter } from './types';
 
-const PIN = 'create-expo-app@4';
+const PIN = 'create-expo-app@5';
 
 const CSS_SHIM = `// The Expo template imports CSS (web support); plain \`tsc --noEmit\` needs these shims.
 declare module '*.module.css' {
@@ -75,24 +75,25 @@ export const expo: StackAdapter = {
     },
   ],
   tooling: {
-    oxlintPlugins: ['react', 'jsx-a11y'],
-    oxlintRules: {
+    lintRules: {
       'react/react-in-jsx-scope': 'off',
       'import/no-unassigned-import': 'off',
     },
-    oxlintOverrides: [
+    lintOverrides: [
       {
         // The upstream template forwards props selectively (unused destructured params).
         files: ['apps/mobile/**/*.{ts,tsx}'],
         rules: { 'no-unused-vars': ['error', { args: 'none' }] },
       },
     ],
-    gitignore: ['.expo/'],
+    // The Expo template ignores these itself, but `bun fmt` reads only the root .gitignore
+    // when a .prettierrc is present, and prebuild's native projects are generated code.
+    gitignore: ['.expo/', 'expo-env.d.ts', '/apps/mobile/ios/', '/apps/mobile/android/'],
     hoistedLinker: true,
     knipWorkspace: {
       // Template deps referenced from native config / kept for parity with upstream,
       // plus expo-updates which app.json mentions without listing as a dependency.
-      ignoreDependencies: ['@expo/ui', 'expo-glass-effect', 'expo-status-bar', 'expo-updates'],
+      ignoreDependencies: ['expo-glass-effect', 'expo-status-bar', 'expo-updates'],
     },
   },
   // No container — mobile apps ship via EAS, not the VPS pipeline.

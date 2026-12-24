@@ -2,6 +2,7 @@ import { ScaffoldError, UsageError } from '../errors';
 import { exec } from '../exec';
 import { dirState } from '../fsx';
 import { meetsMinVersion, nodeBoundStack, nodeFloor } from '../stacks/registry';
+import { BUN_MIN } from '../versions';
 import type { Step } from './types';
 
 export const preflight: Step = {
@@ -26,15 +27,18 @@ export const preflight: Step = {
     } catch {
       throw new ScaffoldError('bun was not found on PATH.', {
         step: 'preflight',
-        hint: 'Install Bun 1.3+: https://bun.com/docs/installation',
+        hint: `Install Bun >= ${BUN_MIN}: https://bun.com/docs/installation`,
       });
     }
-    const [major = 0, minor = 0] = bunVersion.split('.').map(Number);
-    if (major < 1 || (major === 1 && minor < 3)) {
-      throw new ScaffoldError(`bun ${bunVersion} is too old — this generator needs >= 1.3.`, {
-        step: 'preflight',
-        hint: 'Upgrade with `bun upgrade`.',
-      });
+    // Generated repos lint with `bun lint`, which older versions report as a missing script.
+    if (!meetsMinVersion(bunVersion, BUN_MIN)) {
+      throw new ScaffoldError(
+        `bun ${bunVersion} is too old — this generator needs >= ${BUN_MIN}.`,
+        {
+          step: 'preflight',
+          hint: 'Upgrade with `bun upgrade` (or `npm install -g bun@latest` if npm installed it).',
+        },
+      );
     }
 
     // Framework CLIs (nuxt, next, vite, nest) and the skills CLI run under `node` via

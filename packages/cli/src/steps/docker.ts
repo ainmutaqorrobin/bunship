@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { writeFileLf } from '../fsx';
 import { selectedAdapters } from '../stacks/registry';
 import { copyTemplate } from '../template';
+import { BUN_LINE } from '../versions';
 import type { Step } from './types';
 
 const DOCKERIGNORE = [
@@ -62,6 +63,7 @@ export const docker: Step = {
       const spec = a.docker;
       if (!spec) continue;
       await copyTemplate(`docker/${spec.template}`, join(root, 'apps', a.dirName, 'Dockerfile'), {
+        bunLine: BUN_LINE,
         copyPkgJsons,
         pkgName: `@${cfg.projectName}/${a.dirName}`,
         appDir: `apps/${a.dirName}`,
@@ -110,6 +112,7 @@ export const docker: Step = {
     task.update('compose.dev.yaml + dev.Dockerfile');
     const devApps = dockerized.filter((a) => a.devPort !== null);
     await copyTemplate('docker/dev.Dockerfile.tpl', join(root, 'dev.Dockerfile'), {
+      bunLine: BUN_LINE,
       copyPkgJsons,
     });
     const devLines: string[] = [

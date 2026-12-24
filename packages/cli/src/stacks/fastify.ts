@@ -100,7 +100,7 @@ export const fastify: StackAdapter = {
     },
   ],
   tooling: {
-    oxlintOverrides: [
+    lintOverrides: [
       {
         // Fastify handlers idiomatically declare (request, reply) without using both.
         files: ['apps/api/**/*.ts'],

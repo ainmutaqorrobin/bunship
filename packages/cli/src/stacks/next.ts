@@ -101,8 +101,7 @@ export const next: StackAdapter = {
     },
   ],
   tooling: {
-    oxlintPlugins: ['react', 'jsx-a11y', 'nextjs'],
-    oxlintRules: {
+    lintRules: {
       // Modern JSX transform — React does not need to be in scope.
       'react/react-in-jsx-scope': 'off',
       // Side-effect CSS imports (globals.css) are idiomatic in Next.js.

@@ -15,7 +15,7 @@ export interface RunContext {
   apps: ManifestApp[];
   rootScripts: Record<string, string>;
   bunLinker: 'isolated' | 'hoisted';
-  /** Extensions oxfmt formats in this repo (set by tooling; agent-hooks mirrors it). */
+  /** Non-script extensions `bun fmt` formats in this repo (set by tooling; agent-hooks mirrors it). */
   formatExtensions: string[];
   docker: Manifest['docker'];
   cicd: Manifest['cicd'];

@@ -6,7 +6,7 @@ import { copyTemplate } from '../template';
 import { resolvePin } from './shared';
 import type { StackAdapter } from './types';
 
-const PIN = 'create-hono@0.19';
+const PIN = 'create-hono@0.20';
 
 export const hono: StackAdapter = {
   id: 'hono',

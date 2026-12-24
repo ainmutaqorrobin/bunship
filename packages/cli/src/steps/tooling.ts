@@ -2,9 +2,10 @@ import { join } from 'node:path';
 
 import { AGENT_FORMAT_SCRIPT, selectedAgentHooks } from '../agents';
 import { BIN_NAME } from '../branding';
+import { renderBunfig } from '../bunfig';
 import { writeFileLf, writeJson } from '../fsx';
 import { selectedAdapters } from '../stacks/registry';
-import { BUN_ENGINES, GENERATED_DEV_DEPS, GENERATED_GIT_DEV_DEPS } from '../versions';
+import { BUN_MIN, GENERATED_DEV_DEPS, GENERATED_GIT_DEV_DEPS } from '../versions';
 import type { Step } from './types';
 
 const BASE_GITIGNORE = [
@@ -12,6 +13,7 @@ const BASE_GITIGNORE = [
   'dist/',
   'coverage/',
   '*.log',
+  '*.tsbuildinfo',
   '.env',
   '.env.*',
   '!.env.example',
@@ -62,10 +64,10 @@ export const tooling: Step = {
     Object.assign(scripts, {
       build: "bun --filter '*' build",
       typecheck: "bun --filter '*' typecheck",
-      lint: 'oxlint',
-      'lint:fix': 'oxlint --fix',
-      format: 'oxfmt',
-      'format:check': 'oxfmt --check',
+      lint: 'bun lint',
+      'lint:fix': 'bun lint --fix',
+      format: 'bun fmt',
+      'format:check': 'bun fmt --check',
       knip: 'knip',
       check: 'bun run lint && bun run format:check && bun run typecheck && bun run knip',
     });
@@ -83,35 +85,18 @@ export const tooling: Step = {
       }).toSorted(([a], [b]) => a.localeCompare(b)),
     );
 
-    const fmtGlob = `**/*.{${[...formatExtensions].toSorted().join(',')}}`;
     await writeJson(join(root, 'package.json'), {
       name: cfg.projectName,
       private: true,
       type: 'module',
       workspaces: ['apps/*'],
-      engines: { bun: BUN_ENGINES },
+      engines: { bun: `>=${BUN_MIN}` },
       scripts,
       devDependencies,
-      ...(cfg.git
-        ? {
-            'lint-staged': {
-              '**/*.{ts,tsx,js,jsx,mjs,cjs}': ['oxlint --fix', 'oxfmt'],
-              [fmtGlob]: ['oxfmt'],
-            },
-          }
-        : {}),
     });
 
     if (hoisted) {
-      await writeFileLf(
-        join(root, 'bunfig.toml'),
-        [
-          '[install]',
-          '# Framework toolchains (Turbopack, Metro) still assume a flat node_modules,',
-          "# so we opt out of Bun's isolated-linker default for new workspaces.",
-          'linker = "hoisted"',
-        ].join('\n'),
-      );
+      await writeFileLf(join(root, 'bunfig.toml'), renderBunfig(rc.bunLinker));
     }
 
     // Git hygiene + hooks + editor setup
@@ -119,14 +104,19 @@ export const tooling: Step = {
     await writeFileLf(join(root, '.gitignore'), [...BASE_GITIGNORE, ...gitignoreExtra].join('\n'));
     await writeFileLf(join(root, '.gitattributes'), '* text=auto eol=lf');
     if (cfg.git) {
-      await writeFileLf(join(root, '.husky', 'pre-commit'), 'bunx lint-staged');
+      await writeFileLf(
+        join(root, '.husky', 'pre-commit'),
+        'bun lint --staged --fix && bun fmt --staged',
+      );
       await writeFileLf(join(root, '.husky', 'pre-push'), 'bun run check');
     }
+    // `bun fmt` has no language server. The Prettier extension bundles Prettier, reads the
+    // same .prettierrc and prints the same code, so format-on-save needs no npm package.
     await writeJson(join(root, '.vscode', 'extensions.json'), {
-      recommendations: ['oxc.oxc-vscode'],
+      recommendations: ['esbenp.prettier-vscode'],
     });
     await writeJson(join(root, '.vscode', 'settings.json'), {
-      'editor.defaultFormatter': 'oxc.oxc-vscode',
+      'editor.defaultFormatter': 'esbenp.prettier-vscode',
       'editor.formatOnSave': true,
     });
 
@@ -154,9 +144,9 @@ export const tooling: Step = {
       'bun run dev            # all dev servers in parallel (bun --filter)',
       ...adapters.map((a) => `bun run dev:${a.dirName}     # only ${a.label}`),
       'bun run build          # build all apps',
-      'bun run check          # oxlint + oxfmt + typecheck + knip',
+      'bun run check          # lint + format check + typecheck + knip',
       'bun run lint:fix       # autofix lint findings',
-      'bun run format         # format the whole repo (oxfmt)',
+      'bun run format         # format the whole repo (bun fmt)',
       ...(cfg.docker
         ? [
             'bun run docker:dev     # every app in Docker, hot reload',
@@ -186,8 +176,8 @@ export const tooling: Step = {
             '## AI agent hooks',
             '',
             `Every edit made by ${agentHooks.map((h) => h.label).join(', ')} is run through`,
-            `\`oxlint --fix\` + \`oxfmt\` automatically (\`${AGENT_FORMAT_SCRIPT}\`, same rules as`,
-            'lint-staged), so agent output is already clean before you review it.',
+            `\`bun lint --fix\` + \`bun fmt\` automatically (\`${AGENT_FORMAT_SCRIPT}\`, same rules as`,
+            'the pre-commit hook), so agent output is already clean before you review it.',
             '',
             '| Agent | Hook |',
             '| --- | --- |',
@@ -198,11 +188,13 @@ export const tooling: Step = {
       '## Toolchain',
       '',
       '- **Bun workspaces**: package management + task running (`bun --filter`)',
-      '- **oxlint / oxfmt**: linting and formatting (VS Code: `oxc.oxc-vscode`)',
-      '  - `oxfmt` is pinned exactly while in beta. Bump with `bun update oxfmt && bun run format`',
+      '- **bun lint / bun fmt**: built into Bun, so there is no linter or formatter to install',
+      '  - Config: `[lint]` in `bunfig.toml`, `.prettierrc` for formatting',
+      '  - VS Code formats on save through `esbenp.prettier-vscode`, which reads the same',
+      '    `.prettierrc`. Lint findings show up in the terminal, the commit hook and CI only',
       '- **knip**: unused files, exports and dependencies',
       ...(cfg.git
-        ? ['- **husky + lint-staged**: pre-commit format/lint, pre-push `bun run check`']
+        ? ['- **husky**: pre-commit lint/format on staged files, pre-push `bun run check`']
         : []),
     ].join('\n');
     await writeFileLf(join(root, 'README.md'), readme);
